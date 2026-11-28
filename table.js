@@ -44,8 +44,9 @@
   }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   var lastCur=null;
-  function watchTable(){ var t=WC.table(); if(!t) return;
-    db.ref('tables/'+t+'/current').on('value',function(s){ lastCur=s.val(); showBanner(lastCur); }); }
+  var watched=null;
+  function watchTable(){ var t=WC.table(); if(watched){ watched.off(); watched=null; } if(!t) return;
+    watched=db.ref('tables/'+t+'/current'); watched.on('value',function(s){ lastCur=s.val(); showBanner(lastCur); }); }
   setInterval(function(){ if(lastCur) showBanner(lastCur); },1500); // hides it once you are in that room
   window.WCTable.refresh=function(){ watchTable(); };
 

@@ -151,7 +151,9 @@
   $('tCancel').onclick=function(){ view(W.table()?'in':'none'); if(W.table()) showIn(); };
   $('tLeave').onclick=function(){ var c=W.table(); if(c&&uid) db.ref('tables/'+c+'/members/'+uid).remove(); W.setTable(''); view('none'); var b=$('wcBar'); if(b) b.style.display='none'; };
   auth.signInAnonymously().catch(function(){});
-  auth.onAuthStateChanged(function(u){ if(!u) return; uid=u.uid;
+  var firstAuth=true;
+  auth.onAuthStateChanged(function(u){ if(!u){ auth.signInAnonymously().catch(function(){}); return; } uid=u.uid;
+    if(!firstAuth){ var c0=W.table(); if(c0){ db.ref('tables/'+c0+'/members/'+uid).set({name:W.name(),ts:firebase.database.ServerValue.TIMESTAMP}); showIn(); } return; } firstAuth=false;
     if(hashT && hashT!==W.table()){ if(W.name()) { db.ref('tables/'+hashT+'/host').once('value',function(s){ if(s.exists()) sit(hashT,W.name()); else askJoin(hashT); }); } else askJoin(hashT); return; }
     showIn(); });
 })();
