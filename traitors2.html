@@ -366,7 +366,7 @@
     });
   }
   function startNight(){ if(!isHost) return; gref.child('picks').remove(); setMeta('night',{}); }
-  function startDay(){ if(!isHost) return; var al=P.filter(function(p){return p.alive;}); var op=al[Math.floor(Math.random()*al.length)]; setMeta('day',{opener:op?op.name:''}); }
+  function startDay(){ if(!isHost) return; var al=P.filter(function(p){return p.alive;}); var op=al[Math.floor(Math.random()*al.length)]; var md=(meta.phase==='morning'&&meta.data)?meta.data:{}; setMeta('day',{opener:op?op.name:'',deadName:md.deadName||null,blocked:!!md.blocked}); }
   function startVote(){ if(!isHost) return; gref.child('votes').remove(); setMeta('vote',{}); }
   function finishOver(side){ if(!isHost) return; setMeta('over',{side:side,roles:P.map(function(p){return {name:p.name,role:p.role};}),pot:meta.pot||0}); }
   function hostResolveNight(picks){
@@ -405,7 +405,7 @@
     else if(ph==='shieldgrab') shieldView(data);
     else if(ph==='night') nightView();
     else if(ph==='morning') renderMorning(data);
-    else if(ph==='day') renderRoundtable(data.opener);
+    else if(ph==='day') renderRoundtable(data.opener,data);
     else if(ph==='vote') voteView();
     else if(ph==='banished') renderBanished(data);
     else if(ph==='banish') renderBanish(data.name,data.role,data.over);
@@ -501,15 +501,16 @@
       Array.prototype.forEach.call(ul.querySelectorAll('button'),function(x){x.disabled=true;}); $('pickBtn').hidden=true;
       if(type==='kill'){ $('pickStatus').textContent='Locked in — keep your face still…'; } else $('pickStatus').textContent='Locked in — waiting on the others…';
       gref.child((type==='kill'?'picks/':'votes/')+myUid).set(chosen);
-      if(type==='kill'){ setTimeout(function(){ startCandle(); },700); }
+      if(type==='kill'){ setTimeout(function(){ if(meta.phase==='night') startCandle(); },700); }
     };
   }
   function renderMorning(data){ var name=data.deadName, over=data.over, blocked=data.blocked; show('s-announce'); $('annScript').innerHTML='';
     if(blocked){ $('annBody').innerHTML='<h2>No one was murdered</h2><div class="narr">A shield held in the dark. The Traitors struck — and someone was protected.</div>'; setDrink(dark?'Traitors — take a drink, you missed.':null); if(amCaptain()) setScript($('annScript'),'Read aloud','Morning comes — and everyone is still here. A shield held. The Traitors wasted their night.'); }
     else { $('annBody').innerHTML='<h2>'+esc(name)+' is dead</h2><div class="narr">The table wakes to find '+esc(name)+' gone in the night.</div>'; setDrink(dark?(esc(name)+', you’re out — finish your drink.'):null); if(amCaptain()) setScript($('annScript'),'Read aloud','Morning comes. We’ve lost '+name+' in the night.'); }
-    hostAdvance(over,'To the Round Table',startDay);
+    try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
+    hostAdvance(over,'To the Round Table',startDay); if(isHost){ $('annBtn').hidden=true; $('annStatus').textContent='Give everyone a moment to look up…'; setTimeout(function(){ if(meta.phase==='morning'){ $('annBtn').hidden=false; $('annStatus').textContent=''; } },5000); }
   }
-  function renderRoundtable(opener){ show('s-announce'); $('annBody').innerHTML='<h2>Round Table</h2><div class="narr"><b>'+esc(opener)+'</b> opens. Argue it out — then everyone votes to banish one.</div>'; setDrink(null); if(amCaptain()) setScript($('annScript'),'Read aloud',opener+', you open. Everyone — make your case. Then we vote.'); else $('annScript').innerHTML=''; hostAdvance(null,'Everyone vote',startVote); }
+  function renderRoundtable(opener,d){ d=d||{}; var last=d.deadName?'<div class="narr" style="margin-bottom:10px">Last night, <b>'+esc(d.deadName)+'</b> was murdered.</div>':(d.blocked?'<div class="narr" style="margin-bottom:10px">Last night, a shield saved someone. No one died.</div>':''); show('s-announce'); $('annBody').innerHTML='<h2>Round Table</h2>'+last+'<div class="narr"><b>'+esc(opener)+'</b> opens. Argue it out — then everyone votes to banish one.</div>'; setDrink(null); if(amCaptain()) setScript($('annScript'),'Read aloud',opener+', you open. Everyone — make your case. Then we vote.'); else $('annScript').innerHTML=''; hostAdvance(null,'Everyone vote',startVote); }
   function renderBanished(data){ show('s-announce'); setDrink(null); $('annScript').innerHTML='';
     $('annBody').innerHTML='<h2>'+esc(data.name)+' is banished</h2><div class="narr">The table has spoken — '+esc(data.name)+' holds their card.</div>';
     if(myUid===data.uid){
