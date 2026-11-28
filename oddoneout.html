@@ -280,10 +280,13 @@
   function renderDiscuss(d){ d=d||{}; var order=d.order||[], turn=d.turn||0; show('s-announce');
     var mine=amOdd?'<div class="narr" style="color:var(--odd)">You are the <b>Odd One Out</b>. Listen, blend in, guess the word.</div>':'<div class="narr">Your word: <b style="color:var(--word)">'+esc(myWord||'')+'</b></div>';
     var list=order.map(function(p,i){ var cur=(i===turn%Math.max(order.length,1)); return '<div style="padding:4px 0;'+(cur?'font-weight:700;color:var(--cream);font-size:1.15rem':'opacity:.6')+'">'+(cur?'▶ ':'')+esc(p.name)+(p.uid===myUid?' (you)':'')+'</div>'; }).join('');
-    var lead=order[0]?order[0].name:'';
-    $('annBody').innerHTML='<h2>Talk it out</h2>'+mine+'<div class="narr" style="margin-top:10px">Go around in this order. Each person says <b>one thing</b> about the word: specific enough to prove it, vague enough to protect it.</div><div style="margin:12px 0">'+list+'</div><div class="narr" style="font-size:.9rem"><b>'+esc(lead)+'</b> runs this round: taps Next as each person finishes, then starts the vote.</div>';
-    if(amLeader()){ $('annBtn').hidden=false; $('annBtn').textContent=(turn+1<order.length)?'Next speaker':'Go around again'; $('annBtn').onclick=function(){ setMeta('discuss',{order:order,turn:turn+1,starter:d.starter}); };
-      $('annStatus').innerHTML='<button class="btn ghost" id="voteNow" style="margin-top:10px">Time to vote</button>'; $('voteNow').onclick=function(){ startVote(); }; }
+    var lead=order[0]?order[0].name:''; var n=Math.max(order.length,1), ROUNDS=2, round=Math.floor(turn/n)+1, lastOfRound=(turn%n)===n-1;
+    $('annBody').innerHTML='<h2>Talk it out</h2><div class="narr" style="font-weight:700">Round '+round+(round<=ROUNDS?' of '+ROUNDS:' (extra)')+'</div>'+mine+'<div class="narr" style="margin-top:10px">Go around in this order. Each person says <b>one thing</b> about the word: specific enough to prove it, vague enough to protect it.</div><div style="margin:12px 0">'+list+'</div><div class="narr" style="font-size:.9rem"><b>'+esc(lead)+'</b> runs this round: taps Next as each person finishes, then starts the vote.</div>';
+    if(amLeader()){ $('annBtn').hidden=false; var next=function(){ setMeta('discuss',{order:order,turn:turn+1,starter:d.starter}); };
+      if(lastOfRound && round>=ROUNDS){ $('annBtn').textContent='Time to vote'; $('annBtn').onclick=function(){ startVote(); }; }
+      else { $('annBtn').textContent=lastOfRound?'Start round '+(round+1):'Next speaker'; $('annBtn').onclick=next; }
+      if(lastOfRound && round>=ROUNDS){ $('annStatus').innerHTML='<button class="btn ghost" id="voteNow" style="margin-top:10px">One more round</button>'; $('voteNow').onclick=next; }
+      else { $('annStatus').innerHTML='<button class="btn ghost" id="voteNow" style="margin-top:10px">Vote now</button>'; $('voteNow').onclick=function(){ startVote(); }; } }
     else { $('annBtn').hidden=true; $('annStatus').textContent='Waiting for '+lead+' to move it along…'; } }
   function voteView(){ setTimeout(updateVoteProg,50); $('forceVote').onclick=function(){ $('forceVote').hidden=true; hostResolveVote(VOTES,true); }; renderPick('Who’s the Odd One Out?','Tap the player you think is faking.',aliveArr().filter(function(p){return p.uid!==myUid;}),'vote'); }
   function renderResult(data){
