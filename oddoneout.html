@@ -43,6 +43,8 @@
   .foot{text-align:center;color:var(--muted);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;margin-top:22px}
   .intro{margin:18px 0;display:flex;flex-direction:column;gap:13px;font-size:1.08rem;line-height:1.5;text-align:left;max-width:30em}
   .intro .ih{font-family:var(--serif);font-size:1.5rem;color:var(--gold);text-align:center;margin:0} .intro b{color:var(--cream)}
+  .topBtn{position:fixed;top:10px;z-index:50;padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.45);color:#e6f3ef;font:inherit;font-size:13px;cursor:pointer;display:none}
+  .topBtn.on{display:block}
 </style>
 
 <div class="app">
@@ -59,6 +61,9 @@
     <button class="btn ghost" id="howBtn">How to play</button>
     <div class="status" id="landStatus">Connecting…</div>
   </section>
+
+  <button class="topBtn" id="leaveBtn" type="button" style="left:10px">Leave game</button>
+  <button class="topBtn" id="helpBtn" type="button" style="right:10px">How to play</button>
 
   <section class="scr" id="s-rules">
     <div style="margin-top:4px"><h2>How to play</h2></div>
@@ -106,6 +111,8 @@
     <h2 id="revealTop">Your word</h2>
     <div class="card" id="wordCard"><div class="lbl" id="cardLbl">The word is</div><div class="word" id="wordText"></div></div>
     <div class="narr" id="revealNarr"></div>
+    <button class="btn" id="revealGo" hidden>Everyone has seen it: talk it out</button>
+    <div class="status" id="revealStatus"></div>
   </section>
 
   <section class="scr ctr" id="s-wait">
@@ -147,7 +154,8 @@
   var db=firebase.database(), auth=firebase.auth();
   var ROOT='ood';
   var $=function(i){return document.getElementById(i)};
-  function show(id){ ['s-land','s-rules','s-hostname','s-join','s-lobby','s-reveal','s-wait','s-pick','s-announce'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); window.scrollTo(0,0); }
+  var curScreen='s-land', inGame=false;
+  function show(id){ if(id!=='s-rules') curScreen=id; ['s-land','s-rules','s-hostname','s-join','s-lobby','s-reveal','s-wait','s-pick','s-announce'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); var g=inGame&&id!=='s-rules'; $('leaveBtn').classList.toggle('on',g); $('helpBtn').classList.toggle('on',g); window.scrollTo(0,0); }
   function rid(n){ var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZ'; for(var i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
   function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -165,7 +173,9 @@
   $('hostBtn').onclick=function(){ if(authReady){ isHost=true; show('s-hostname'); setTimeout(function(){$('hostNameIn').focus();},50); } };
   $('joinBtn').onclick=function(){ if(authReady){ isHost=false; show('s-join'); setTimeout(function(){$('joinCode').focus();},50); } };
   $('howBtn').onclick=function(){ show('s-rules'); };
-  $('rulesBack').onclick=function(){ show('s-land'); };
+  $('rulesBack').onclick=function(){ show(inGame?curScreen:'s-land'); };
+  $('helpBtn').onclick=function(){ show('s-rules'); };
+  $('leaveBtn').onclick=function(){ if(!confirm(isHost?'End this game for everyone?':'Leave this game?')) return; try{ if(isHost&&gref){ gref.child('meta').update({phase:'ended',seq:(meta.seq||0)+1,data:null}); } else if(gref&&myUid){ gref.child('players/'+myUid).remove(); } }catch(e){} setTimeout(function(){ location.replace(location.pathname+location.search); },400); };
 
   $('hostCreate').onclick=function(){
     var n=$('hostNameIn').value.trim(); if(!n){ $('hostErr').textContent='Enter your name.'; return; }
@@ -192,11 +202,12 @@
     },function(){ $('joinErr').textContent='Could not connect.'; $('joinStatus').textContent=''; });
   };
 
-  function attachCommon(){
+  function attachCommon(){ inGame=true; $('leaveBtn').classList.add('on'); $('helpBtn').classList.add('on');
     gref.child('players').on('value',function(s){ PLAYERS=s.val()||{}; if(!meta.phase||meta.phase==='lobby') renderLobbyView(); });
     gref.child('roles/'+myUid).on('value',function(s){ var v=s.val(); if(v){ myWord=v.word||null; amOdd=!!v.odd; } });
-    gref.child('meta').on('value',function(s){ var m=s.val(); if(!m) return; meta=m; if(m.seq!==lastSeq){ lastSeq=m.seq; dispatch(m.phase,m.data||{}); } });
+    gref.child('meta').on('value',function(s){ var m=s.val(); if(!m) return; meta=m; if(m.phase!=='lobby'&&!odc){ odc=true; try{ gref.child('players/'+myUid).onDisconnect().cancel(); }catch(e){} } if(m.seq!==lastSeq){ lastSeq=m.seq; dispatch(m.phase,m.data||{}); } });
   }
+  var odc=false;
   function attachHost(){ gref.child('votes').on('value',function(s){ hostResolveVote(s.val()||{}); }); }
   function aliveArr(){ return Object.keys(PLAYERS).filter(function(u){return PLAYERS[u];}).map(function(u){return {uid:u,name:PLAYERS[u].name};}); }
 
@@ -224,8 +235,8 @@
   function startVote(){ if(!isHost) return; gref.child('votes').remove(); setMeta('vote',{}); }
   function hostResolveVote(votes){
     if(!isHost||meta.phase!=='vote') return;
-    if(!P.every(function(p){return votes[p.uid];})) return;
-    var tally={}; P.forEach(function(p){ tally[votes[p.uid]]=(tally[votes[p.uid]]||0)+1; });
+    var present=P.filter(function(p){return PLAYERS[p.uid];}); if(!present.length||!present.every(function(p){return votes[p.uid];})) return;
+    var tally={}; present.forEach(function(p){ tally[votes[p.uid]]=(tally[votes[p.uid]]||0)+1; });
     var win=null,best=-1; Object.keys(tally).forEach(function(k){ if(tally[k]>best){best=tally[k];win=k;} });
     var accused=P.filter(function(p){return p.uid===win;})[0];
     var oddP=P.filter(function(p){return p.uid===P._odd;})[0];
@@ -239,14 +250,16 @@
     else if(ph==='discuss') renderDiscuss();
     else if(ph==='vote') voteView();
     else if(ph==='result') renderResult(data);
+    else if(ph==='ended'){ if(!isHost){ alert('The host ended the game.'); location.replace(location.pathname+location.search); } }
   }
   function renderReveal(){
     show('s-reveal');
     if(amOdd){ $('wordCard').className='card odd'; $('cardLbl').textContent='You are the'; $('wordText').textContent='ODD ONE OUT'; $('revealNarr').textContent='You don’t know the word. Blend in, bluff, and figure it out.'; }
     else { $('wordCard').className='card word'; $('cardLbl').textContent='The word is'; $('wordText').textContent=(myWord||'').toUpperCase(); $('revealNarr').textContent='Prove you know it without saying it outright. One of you is faking.'; }
+    if(isHost){ $('revealGo').hidden=false; $('revealStatus').textContent='You are the host. Tap when everyone has looked.'; $('revealGo').onclick=function(){ $('revealGo').hidden=true; setMeta('discuss',{}); }; } else { $('revealGo').hidden=true; $('revealStatus').textContent='Waiting for the host…'; }
   }
   function renderDiscuss(){ show('s-announce'); $('annBody').innerHTML='<h2>Talk it out</h2><div class="narr">Go around the room — everyone says one thing about the word. Specific enough to prove it, vague enough to protect it. Then vote on the faker.</div>'; hostAdvance('Start the vote',startVote); }
-  function voteView(){ renderPick('Who’s the Odd One Out?','Tap the player you think is faking.',aliveArr(),'vote'); }
+  function voteView(){ renderPick('Who’s the Odd One Out?','Tap the player you think is faking.',aliveArr().filter(function(p){return p.uid!==myUid;}),'vote'); }
   function renderResult(data){
     var caught=data.caught;
     var html='<h2>'+esc(data.accused)+' was voted out</h2>';
