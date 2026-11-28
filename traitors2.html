@@ -379,11 +379,11 @@
     gref.child('picks').remove();
     if(SHIELDED[win]){ // shield blocked the murder
       gref.child('shielded').remove();
-      setMeta('morning',{deadName:null,blocked:true,over:checkWin()});
+      setMeta('morning',{deadName:null,blocked:true,arrivals:shuffle(P.filter(function(p){return p.alive;}).map(function(p){return p.name;})),over:checkWin()});
       return;
     }
     v.alive=false; gref.child('players/'+win+'/alive').set(false); gref.child('shielded').remove();
-    setMeta('morning',{deadName:v.name,over:checkWin()});
+    setMeta('morning',{deadName:v.name,arrivals:shuffle(P.filter(function(p){return p.alive;}).map(function(p){return p.name;})),over:checkWin()});
   }
   function hostResolveVote(votes){
     if(!isHost||meta.phase!=='vote') return;
@@ -504,11 +504,25 @@
       if(type==='kill'){ setTimeout(function(){ if(meta.phase==='night') startCandle(); },700); }
     };
   }
-  function renderMorning(data){ var name=data.deadName, over=data.over, blocked=data.blocked; show('s-announce'); $('annScript').innerHTML='';
-    if(blocked){ $('annBody').innerHTML='<h2>No one was murdered</h2><div class="narr">A shield held in the dark. The Traitors struck — and someone was protected.</div>'; setDrink(dark?'Traitors — take a drink, you missed.':null); if(amCaptain()) setScript($('annScript'),'Read aloud','Morning comes — and everyone is still here. A shield held. The Traitors wasted their night.'); }
-    else { $('annBody').innerHTML='<h2>'+esc(name)+' is dead</h2><div class="narr">The table wakes to find '+esc(name)+' gone in the night.</div>'; setDrink(dark?(esc(name)+', you’re out — finish your drink.'):null); if(amCaptain()) setScript($('annScript'),'Read aloud','Morning comes. We’ve lost '+name+' in the night.'); }
+  // Breakfast reveal (Jack, 11/28): the living come down to breakfast one by one, in the same
+  // order on every phone (the host picks it). Whoever never shows up died in the night.
+  var bfTimer=null;
+  function renderMorning(data){ var name=data.deadName, over=data.over, blocked=data.blocked, arr=data.arrivals||[];
+    if(bfTimer){ clearTimeout(bfTimer); bfTimer=null; }
+    show('s-announce'); $('annScript').innerHTML=''; setDrink(null); $('annBtn').hidden=true; $('annBtn2').hidden=true; $('annStatus').textContent='';
     try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
-    hostAdvance(over,'To the Round Table',startDay); if(isHost){ $('annBtn').hidden=true; $('annStatus').textContent='Give everyone a moment to look up…'; setTimeout(function(){ if(meta.phase==='morning'){ $('annBtn').hidden=false; $('annStatus').textContent=''; } },5000); }
+    $('annBody').innerHTML='<h2>Breakfast</h2><div class="narr">Morning. Look up. One by one, the table comes down to breakfast…</div><div id="bfList" style="margin-top:14px;line-height:2;font-size:1.08rem"></div>';
+    if(amCaptain()) setScript($('annScript'),'Read aloud','Everyone, look up. It is morning. Let us see who comes down to breakfast.');
+    var i=0;
+    function step(){ bfTimer=null; if(meta.phase!=='morning') return;
+      if(i<arr.length){ var d=document.createElement('div'); d.textContent='☕ '+arr[i]+' comes down to breakfast'; d.style.opacity='0'; d.style.transition='opacity .5s'; $('bfList').appendChild(d); setTimeout(function(){ d.style.opacity='1'; },30); i++; bfTimer=setTimeout(step, i===arr.length?2200:1400); }
+      else finish(); }
+    function finish(){ if(meta.phase!=='morning') return;
+      if(blocked){ $('annBody').innerHTML='<h2>Everyone made it to breakfast</h2><div class="narr">A shield held in the dark. The Traitors struck, and someone was protected.</div>'; setDrink(dark?'Traitors, take a drink, you missed.':null); if(amCaptain()) setScript($('annScript'),'Read aloud','Everyone made it to breakfast. A shield held. The Traitors wasted their night.'); }
+      else { $('annBody').innerHTML='<h2>'+esc(name)+' never came down to breakfast</h2><div class="narr">'+esc(name)+' was murdered in the night.</div>'; setDrink(dark?(esc(name)+', you’re out, finish your drink.'):null); if(amCaptain()) setScript($('annScript'),'Read aloud',name+' never came down to breakfast. We lost '+name+' in the night.'); }
+      try{ if(navigator.vibrate) navigator.vibrate(400); }catch(e){}
+      hostAdvance(over,'To the Round Table',startDay); }
+    bfTimer=setTimeout(step,2500);
   }
   function renderRoundtable(opener,d){ d=d||{}; var last=d.deadName?'<div class="narr" style="margin-bottom:10px">Last night, <b>'+esc(d.deadName)+'</b> was murdered.</div>':(d.blocked?'<div class="narr" style="margin-bottom:10px">Last night, a shield saved someone. No one died.</div>':''); show('s-announce'); $('annBody').innerHTML='<h2>Round Table</h2>'+last+'<div class="narr"><b>'+esc(opener)+'</b> opens. Argue it out — then everyone votes to banish one.</div>'; setDrink(null); if(amCaptain()) setScript($('annScript'),'Read aloud',opener+', you open. Everyone — make your case. Then we vote.'); else $('annScript').innerHTML=''; hostAdvance(null,'Everyone vote',startVote); }
   function renderBanished(data){ show('s-announce'); setDrink(null); $('annScript').innerHTML='';
