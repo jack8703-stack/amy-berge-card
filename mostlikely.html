@@ -159,7 +159,7 @@
     var n=$('hostNameIn').value.trim(); if(!n){ $('hostErr').textContent='Enter your name.'; return; }
     myName=n; code=rid(4); gref=db.ref(ROOT+'/'+code); seq=0;
     gref.child('meta').set({host:myUid,phase:'lobby',seq:0,data:null,ts:firebase.database.ServerValue.TIMESTAMP});
-    gref.child('players/'+myUid).set({name:myName}); gref.child('players/'+myUid).onDisconnect().remove();
+    gref.child('players/'+myUid).set({name:myName});
     isHost=true; attachCommon(); attachHost();
     $('lobbyCode').textContent=code; show('s-lobby');
     var joinUrl=location.href.split('#')[0]+'#'+code;
@@ -175,7 +175,7 @@
     gref.child('meta').once('value',function(snap){
       if(!snap.exists()){ $('joinErr').textContent='No game with that code.'; $('joinStatus').textContent=''; return; }
       if(snap.val().phase!=='lobby'){ $('joinErr').textContent='That game already started.'; $('joinStatus').textContent=''; return; }
-      gref.child('players/'+myUid).set({name:myName}); gref.child('players/'+myUid).onDisconnect().remove();
+      gref.child('players/'+myUid).set({name:myName});
       isHost=false; attachCommon(); $('joinStatus').textContent='Joined!';
     },function(){ $('joinErr').textContent='Could not connect.'; $('joinStatus').textContent=''; });
   };

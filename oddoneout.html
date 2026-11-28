@@ -167,21 +167,29 @@
   auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(function(){ return auth.signInAnonymously(); }).catch(function(e){ $('landStatus').textContent='Connection blocked — check your network.'; });
   auth.onAuthStateChanged(function(u){ if(u){ myUid=u.uid; authReady=true; $('hostBtn').disabled=false; $('joinBtn').disabled=false; $('landStatus').textContent='';
     var hc=(location.hash||'').replace('#','').toUpperCase().replace(/[^A-Z]/g,'');
+    var sv=null; try{ sv=sessionStorage.getItem('ooo_game'); }catch(e){} if(sv && (!hc || hc===sv)){ tryResume(sv); return; }
     if(hc.length>=4 && hc.length<=5){ isHost=false; $('joinCode').value=hc; show('s-join'); setTimeout(function(){$('joinName').focus();},50); }
   } });
 
+  function saveGame(c){ try{ sessionStorage.setItem('ooo_game',c); }catch(e){} }
+  function clearSaved(){ try{ sessionStorage.removeItem('ooo_game'); }catch(e){} }
+  function tryResume(c){ var g=db.ref(ROOT+'/'+c); g.child('meta').once('value',function(ms){ var m=ms.val(); if(!m||m.phase==='ended'||(m.ts&&Date.now()-m.ts>6*3600*1000)){ clearSaved(); return; }
+      g.child('players/'+myUid).once('value',function(ps){ if(!ps.exists()){ clearSaved(); return; }
+        code=c; gref=g; myName=(ps.val()&&ps.val().name)||''; isHost=(m.host===myUid); lastSeq=-1;
+        if(isHost){ g.child('players').once('value',function(s2){ var pl=s2.val()||{}; g.child('roles').once('value',function(rs){ var ro=rs.val()||{}; P=Object.keys(pl).map(function(u){return {uid:u,name:pl[u].name};}); Object.keys(ro).forEach(function(u){ if(ro[u].odd) P._odd=u; else if(ro[u].word) P._word=ro[u].word; }); attachCommon(); attachHost(); }); }); }
+        else attachCommon(); }); }); }
   $('hostBtn').onclick=function(){ if(authReady){ isHost=true; show('s-hostname'); setTimeout(function(){$('hostNameIn').focus();},50); } };
   $('joinBtn').onclick=function(){ if(authReady){ isHost=false; show('s-join'); setTimeout(function(){$('joinCode').focus();},50); } };
   $('howBtn').onclick=function(){ show('s-rules'); };
   $('rulesBack').onclick=function(){ show(inGame?curScreen:'s-land'); };
   $('helpBtn').onclick=function(){ show('s-rules'); };
-  $('leaveBtn').onclick=function(){ if(!confirm(isHost?'End this game for everyone?':'Leave this game?')) return; try{ if(isHost&&gref){ gref.child('meta').update({phase:'ended',seq:(meta.seq||0)+1,data:null}); } else if(gref&&myUid){ gref.child('players/'+myUid).remove(); } }catch(e){} setTimeout(function(){ location.replace(location.pathname+location.search); },400); };
+  $('leaveBtn').onclick=function(){ if(!confirm(isHost?'End this game for everyone?':'Leave this game?')) return; try{ if(isHost&&gref){ gref.child('meta').update({phase:'ended',seq:(meta.seq||0)+1,data:null}); } else if(gref&&myUid){ gref.child('players/'+myUid).remove(); } }catch(e){} clearSaved(); setTimeout(function(){ location.replace(location.pathname+location.search); },400); };
 
   $('hostCreate').onclick=function(){
     var n=$('hostNameIn').value.trim(); if(!n){ $('hostErr').textContent='Enter your name.'; return; }
-    myName=n; code=rid(4); gref=db.ref(ROOT+'/'+code); seq=0;
+    myName=n; code=rid(4); gref=db.ref(ROOT+'/'+code); seq=0; saveGame(code);
     gref.child('meta').set({host:myUid,phase:'lobby',seq:0,data:null,ts:firebase.database.ServerValue.TIMESTAMP});
-    gref.child('players/'+myUid).set({name:myName,alive:true}); gref.child('players/'+myUid).onDisconnect().remove();
+    gref.child('players/'+myUid).set({name:myName,alive:true});
     isHost=true; attachCommon(); attachHost();
     $('lobbyCode').textContent=code; show('s-lobby');
     var joinUrl=location.href.split('#')[0]+'#'+code;
@@ -197,8 +205,8 @@
     gref.child('meta').once('value',function(snap){
       if(!snap.exists()){ $('joinErr').textContent='No game with that code.'; $('joinStatus').textContent=''; return; }
       if(snap.val().phase!=='lobby'){ $('joinErr').textContent='That game already started.'; $('joinStatus').textContent=''; return; }
-      gref.child('players/'+myUid).set({name:myName,alive:true}); gref.child('players/'+myUid).onDisconnect().remove();
-      isHost=false; attachCommon(); $('joinStatus').textContent='Joined!';
+      gref.child('players/'+myUid).set({name:myName,alive:true});
+      isHost=false; saveGame(code); attachCommon(); $('joinStatus').textContent='Joined!';
     },function(){ $('joinErr').textContent='Could not connect.'; $('joinStatus').textContent=''; });
   };
 
@@ -250,7 +258,7 @@
     else if(ph==='discuss') renderDiscuss();
     else if(ph==='vote') voteView();
     else if(ph==='result') renderResult(data);
-    else if(ph==='ended'){ if(!isHost){ alert('The host ended the game.'); location.replace(location.pathname+location.search); } }
+    else if(ph==='ended'){ if(!isHost){ clearSaved(); alert('The host ended the game.'); location.replace(location.pathname+location.search); } }
   }
   function renderReveal(){
     show('s-reveal');
