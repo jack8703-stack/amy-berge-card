@@ -162,7 +162,8 @@
   function rid(n){ var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZ'; for(var i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
   function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  var WORDS=["Beach","Hospital","Wedding","Casino","Zoo","Airport","Gym","Church","Space Station","Pirate Ship","Movie Theater","Grocery Store","Dentist","Campground","Concert","Farm","Bank","Library","Swimming Pool","Ski Resort","Haunted House","Carnival","Police Station","Coffee Shop","Barbershop","Submarine","Castle","Jungle","Night Club","Bowling Alley","Aquarium","Train Station","Courtroom","Spa","Vineyard","Food Truck","Amusement Park","Locker Room","Art Museum","Fire Station"];
+  var WORDS=["Thanksgiving Dinner","Turkey Coma","Black Friday","Grandma's Kitchen","Kids' Table","Leftovers","Pumpkin Pie","Football on TV","Food Fight","Whoopee Cushion","Dad Joke","Rubber Chicken","Bounce House","Bubble Wrap","Porta-Potty","Lost Luggage","Wedding DJ","Tooth Fairy","Hot Tub","Water Park","Mosh Pit","Petting Zoo","Hair Salon","Drive-Thru","Minivan","School Bus","Garage Sale","Car Wash","Karaoke Night","Group Chat","Selfie Stick","Snow Day","Pajama Party","Haunted House","Pirate Ship","Submarine","Bowling Alley","Mall Santa","Ugly Sweater","Gingerbread House","Snowball Fight","Pillow Fight","Talent Show","Spelling Bee","Science Fair","Field Trip","Lunch Lady","Vet's Office","Dog Park","Cat Video","Squirrel","Raccoon in the Trash","Goldfish Funeral","Llama","Sloth","Penguin","Unicorn","Mermaid","Clown Car","Magic Show","Mime","Bigfoot","Alien Abduction","Zombie","Ghost","Lifeguard","Mall Cop","Personal Trainer","Hot Dog Eating Contest","Corn Maze","Hayride","Pumpkin Patch","Escape Room","Laser Tag","Roller Rink","Trampoline Park","Dentist","Airport Security","Traffic Jam","Gas Station Sushi","Chili Cook-off","Pancake Breakfast","Bake Sale","Monster Truck Rally","Rodeo","Flea Market","Thrift Store","Rubber Duck","Lava Lamp","Disco Ball","Mullet","Fanny Pack","Wet Willy","Brain Freeze","Hiccups","Stinky Feet","Morning Breath","Swimming Pool","Space Station","Casino","Wedding","Zoo"]; // funnier list for parties (Jack, 11/28)
+  var usedWords=[];
 
   var myUid=null, authReady=false, isHost=false, code=null, gref=null, myName='';
   var myWord=null, amOdd=false, PLAYERS={}, meta={}, lastSeq=-1, seq=0, P=[];
@@ -238,7 +239,7 @@
     gref.child('players').once('value',function(snap){
       var pl=snap.val()||{}; var uids=Object.keys(pl); if(uids.length<3) return;
       P=uids.map(function(u){ return {uid:u,name:pl[u].name}; });
-      var word=WORDS[Math.floor(Math.random()*WORDS.length)];
+      var pool=WORDS.filter(function(w){return usedWords.indexOf(w)<0;}); if(!pool.length){ usedWords=[]; pool=WORDS.slice(); } var word=pool[Math.floor(Math.random()*pool.length)]; usedWords.push(word);
       var oddUid=uids[Math.floor(Math.random()*uids.length)];
       var upd={}; P.forEach(function(p){ upd['roles/'+p.uid]= (p.uid===oddUid)?{odd:true}:{word:word}; });
       gref.child('votes').remove(); gref.update(upd);
