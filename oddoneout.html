@@ -127,6 +127,8 @@
     <ul class="choose" id="pickList"></ul>
     <button class="btn" id="pickBtn" hidden>Lock it in</button>
     <div class="status" id="pickStatus"></div>
+    <div class="narr" id="voteProg" style="margin-top:10px"></div>
+    <button class="btn ghost" id="forceVote" hidden>Count the votes now</button>
   </section>
 
   <section class="scr ctr" id="s-announce">
@@ -210,12 +212,16 @@
     },function(){ $('joinErr').textContent='Could not connect.'; $('joinStatus').textContent=''; });
   };
 
-  function attachCommon(){ inGame=true; $('leaveBtn').classList.add('on'); $('helpBtn').classList.add('on');
+  function attachCommon(){ inGame=true; setTimeout(function(){ if(gref) gref.child('votes').on('value',function(s){ VOTES=s.val()||{}; updateVoteProg(); }); },0); $('leaveBtn').classList.add('on'); $('helpBtn').classList.add('on');
     gref.child('players').on('value',function(s){ PLAYERS=s.val()||{}; if(!meta.phase||meta.phase==='lobby') renderLobbyView(); });
     gref.child('roles/'+myUid).on('value',function(s){ var v=s.val(); if(v){ myWord=v.word||null; amOdd=!!v.odd; } });
     gref.child('meta').on('value',function(s){ var m=s.val(); if(!m) return; meta=m; if(m.phase!=='lobby'&&!odc){ odc=true; try{ gref.child('players/'+myUid).onDisconnect().cancel(); }catch(e){} } if(m.seq!==lastSeq){ lastSeq=m.seq; dispatch(m.phase,m.data||{}); } });
   }
   var odc=false;
+  var VOTES={};
+  function updateVoteProg(){ if(meta.phase!=='vote'||!$('voteProg')) return; var ids=Object.keys(PLAYERS); var done=ids.filter(function(u){return VOTES[u];}); var wait=ids.filter(function(u){return !VOTES[u];}).map(function(u){return PLAYERS[u].name;});
+    $('voteProg').innerHTML='<b>'+done.length+' of '+ids.length+'</b> voted'+(wait.length?'. Waiting on: '+esc(wait.join(', ')):'');
+    $('forceVote').hidden=!(isHost && done.length>=Math.max(2,Math.ceil(ids.length/2)) && wait.length>0); }
   function attachHost(){ gref.child('votes').on('value',function(s){ hostResolveVote(s.val()||{}); }); }
   function aliveArr(){ return Object.keys(PLAYERS).filter(function(u){return PLAYERS[u];}).map(function(u){return {uid:u,name:PLAYERS[u].name};}); }
 
@@ -240,22 +246,25 @@
     });
   }
   function setMeta(phase,data){ seq=(meta.seq||0)+1; gref.child('meta').update({phase:phase,data:data||null,seq:seq}); }
-  function startVote(){ if(!isHost) return; gref.child('votes').remove(); setMeta('vote',{}); }
-  function hostResolveVote(votes){
+  function startDiscuss(){ var ids=Object.keys(PLAYERS); var order=shuffle(ids.slice()).map(function(u){return {uid:u,name:PLAYERS[u].name};}); setMeta('discuss',{order:order,turn:0,starter:order[0].uid}); }
+  function amLeader(){ return isHost || (meta.data && meta.data.starter===myUid); }
+  function startVote(){ if(!amLeader()) return; gref.child('votes').remove(); setMeta('vote',{}); }
+  function hostResolveVote(votes,force){
     if(!isHost||meta.phase!=='vote') return;
-    var present=P.filter(function(p){return PLAYERS[p.uid];}); if(!present.length||!present.every(function(p){return votes[p.uid];})) return;
+    var present=P.filter(function(p){return PLAYERS[p.uid];}); if(force) present=present.filter(function(p){return votes[p.uid];}); if(!present.length||!present.every(function(p){return votes[p.uid];})) return;
     var tally={}; present.forEach(function(p){ tally[votes[p.uid]]=(tally[votes[p.uid]]||0)+1; });
     var win=null,best=-1; Object.keys(tally).forEach(function(k){ if(tally[k]>best){best=tally[k];win=k;} });
     var accused=P.filter(function(p){return p.uid===win;})[0];
     var oddP=P.filter(function(p){return p.uid===P._odd;})[0];
     var caught=(win===P._odd);
-    setMeta('result',{accused:accused.name, odd:oddP.name, word:P._word, caught:caught});
+    var nm=function(u){ var x=P.filter(function(p){return p.uid===u;})[0]; return x?x.name:'?'; }; var who=present.map(function(p){ return p.name+' → '+nm(votes[p.uid]); });
+    setMeta('result',{accused:accused.name, odd:oddP.name, word:P._word, caught:caught, votes:who});
   }
 
   function dispatch(ph,data){
     if(ph==='lobby') renderLobbyView();
     else if(ph==='reveal') renderReveal();
-    else if(ph==='discuss') renderDiscuss();
+    else if(ph==='discuss') renderDiscuss(data);
     else if(ph==='vote') voteView();
     else if(ph==='result') renderResult(data);
     else if(ph==='ended'){ if(!isHost){ clearSaved(); try{ sessionStorage.setItem('ooo_msg','The host ended the game.'); }catch(e){} location.replace(location.pathname+location.search); } }
@@ -264,16 +273,24 @@
     show('s-reveal');
     if(amOdd){ $('wordCard').className='card odd'; $('cardLbl').textContent='You are the'; $('wordText').textContent='ODD ONE OUT'; $('revealNarr').textContent='You don’t know the word. Blend in, bluff, and figure it out.'; }
     else { $('wordCard').className='card word'; $('cardLbl').textContent='The word is'; $('wordText').textContent=(myWord||'').toUpperCase(); $('revealNarr').textContent='Prove you know it without saying it outright. One of you is faking.'; }
-    if(isHost){ $('revealGo').hidden=false; $('revealStatus').textContent='You are the host. Tap when everyone has looked.'; $('revealGo').onclick=function(){ $('revealGo').hidden=true; setMeta('discuss',{}); }; } else { $('revealGo').hidden=true; $('revealStatus').textContent='Waiting for the host…'; }
+    if(isHost){ $('revealGo').hidden=false; $('revealStatus').textContent='You are the host. Tap when everyone has looked.'; $('revealGo').onclick=function(){ $('revealGo').hidden=true; startDiscuss(); }; } else { $('revealGo').hidden=true; $('revealStatus').textContent='Waiting for the host…'; }
   }
-  function renderDiscuss(){ show('s-announce'); $('annBody').innerHTML='<h2>Talk it out</h2><div class="narr">Go around the room — everyone says one thing about the word. Specific enough to prove it, vague enough to protect it. Then vote on the faker.</div>'; hostAdvance('Start the vote',startVote); }
-  function voteView(){ renderPick('Who’s the Odd One Out?','Tap the player you think is faking.',aliveArr().filter(function(p){return p.uid!==myUid;}),'vote'); }
+  function renderDiscuss(d){ d=d||{}; var order=d.order||[], turn=d.turn||0; show('s-announce');
+    var mine=amOdd?'<div class="narr" style="color:var(--odd)">You are the <b>Odd One Out</b>. Listen, blend in, guess the word.</div>':'<div class="narr">Your word: <b style="color:var(--word)">'+esc(myWord||'')+'</b></div>';
+    var list=order.map(function(p,i){ var cur=(i===turn%Math.max(order.length,1)); return '<div style="padding:4px 0;'+(cur?'font-weight:700;color:var(--cream);font-size:1.15rem':'opacity:.6')+'">'+(cur?'▶ ':'')+esc(p.name)+(p.uid===myUid?' (you)':'')+'</div>'; }).join('');
+    var lead=order[0]?order[0].name:'';
+    $('annBody').innerHTML='<h2>Talk it out</h2>'+mine+'<div class="narr" style="margin-top:10px">Go around in this order. Each person says <b>one thing</b> about the word: specific enough to prove it, vague enough to protect it.</div><div style="margin:12px 0">'+list+'</div><div class="narr" style="font-size:.9rem"><b>'+esc(lead)+'</b> runs this round: taps Next as each person finishes, then starts the vote.</div>';
+    if(amLeader()){ $('annBtn').hidden=false; $('annBtn').textContent=(turn+1<order.length)?'Next speaker':'Go around again'; $('annBtn').onclick=function(){ setMeta('discuss',{order:order,turn:turn+1,starter:d.starter}); };
+      $('annStatus').innerHTML='<button class="btn ghost" id="voteNow" style="margin-top:10px">Time to vote</button>'; $('voteNow').onclick=function(){ startVote(); }; }
+    else { $('annBtn').hidden=true; $('annStatus').textContent='Waiting for '+lead+' to move it along…'; } }
+  function voteView(){ setTimeout(updateVoteProg,50); $('forceVote').onclick=function(){ $('forceVote').hidden=true; hostResolveVote(VOTES,true); }; renderPick('Who’s the Odd One Out?','Tap the player you think is faking.',aliveArr().filter(function(p){return p.uid!==myUid;}),'vote'); }
   function renderResult(data){
     var caught=data.caught;
     var html='<h2>'+esc(data.accused)+' was voted out</h2>';
     html+='<p class="big '+(caught?'caught':'got')+'">'+(caught?'CAUGHT!':'WRONG')+'</p>';
     html+='<div class="narr">'+(caught? esc(data.odd)+' was the Odd One Out — nice work.' : esc(data.odd)+' was the Odd One Out, and they got away!')+'</div>';
     html+='<div class="narr" style="margin-top:14px">The word was <b style="color:var(--word)">'+esc(data.word)+'</b>.</div>';
+    if(data.votes&&data.votes.length){ html+='<div class="narr" style="margin-top:14px;font-size:.92rem;opacity:.85"><b>How everyone voted</b><br>'+data.votes.map(esc).join('<br>')+'</div>'; }
     show('s-announce'); $('annBody').innerHTML=html; hostAdvance('Play again',function(){ if(isHost) dealWord(); });
   }
   function renderPick(title,narr,options,type){
