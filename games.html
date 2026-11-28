@@ -55,26 +55,27 @@
     <div class="tag">Tap in. Pick a game.</div>
   </header>
 
+  <div id="backGame" hidden style="max-width:440px;margin:10px auto 0;text-align:center"><a id="backGameA" href="#" style="display:block;padding:13px;border-radius:13px;background:#e9dfc6;color:#151006;font-weight:800;text-decoration:none"></a></div>
   <div class="table" id="tbl">
     <div id="tNone">
       <h3>Playing together?</h3>
-      <p>One person starts a table. Everyone else scans it <b>once</b>, and every game after that shows up on their phone.</p>
-      <div class="row"><button id="tStart">Start a table</button><button class="ghost" id="tJoinShow">Join a table</button></div>
+      <p>One person starts a group. Everyone else scans it <b>once</b> on their own phone, and every game after that pops up for them to join.</p>
+      <div class="row"><button id="tStart">Start a group</button><button class="ghost" id="tJoinShow">Join a group</button></div>
     </div>
     <div id="tForm" hidden>
-      <h3 id="tFormTitle">Join a table</h3>
-      <input id="tCode" placeholder="Table code" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em">
+      <h3 id="tFormTitle">Join a group</h3>
+      <input id="tCode" placeholder="Group code" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em">
       <input id="tName" placeholder="Your name" maxlength="14" autocomplete="off">
       <div class="row"><button id="tGo">Join</button><button class="ghost" id="tCancel">Cancel</button></div>
       <div class="err" id="tErr"></div>
     </div>
     <div id="tIn" hidden>
-      <p>You're at table</p>
+      <p>Your group</p>
       <div class="tcode" id="tShow"></div>
       <div class="who" id="tWho"></div>
-      <div id="tQRWrap" hidden style="margin-top:10px"><div id="tQR" style="display:inline-block;background:#fff;padding:10px;border-radius:10px"></div><p>Scan once to sit at this table</p></div>
-      <div class="row"><button id="tQRBtn">Invite (QR)</button><button class="ghost" id="tLeave">Leave table</button></div>
-      <p style="margin-top:10px">Pick a game below. Everyone at the table gets a banner to join it.</p>
+      <div id="tQRWrap" hidden style="margin-top:10px"><div id="tQR" style="display:inline-block;background:#fff;padding:10px;border-radius:10px"></div><p>Scan once to join this group</p></div>
+      <div class="row"><button id="tQRBtn">Invite (QR)</button><button class="ghost" id="tLeave">Leave group</button></div>
+      <p style="margin-top:10px">Pick a game below. Everyone in the group gets a banner to join it.</p>
     </div>
   </div>
 
@@ -123,6 +124,11 @@
 </script>
 <script src="table.js"></script>
 <script>
+  // Back to your game: Traitors keeps its game in localStorage, Odd One Out in this tab's sessionStorage
+  (function(){ var g=null; try{ var tr=localStorage.getItem('tr_game'); if(tr) g={href:'traitors2.html#'+tr, name:'The Traitors', code:tr}; var oo=sessionStorage.getItem('ooo_game'); if(oo) g={href:'oddoneout.html#'+oo, name:'Odd One Out', code:oo}; }catch(e){}
+    if(!g) return; var a=document.getElementById('backGameA'); a.textContent='Back to your game: '+g.name+' ('+g.code+')'; a.href=g.href; document.getElementById('backGame').hidden=false; })();
+</script>
+<script>
 (function(){
   var db=firebase.database(), auth=firebase.auth(), uid=null;
   function $(i){ return document.getElementById(i); }
@@ -136,15 +142,15 @@
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
     showIn(); }
   function showIn(){ var c=W.table(); if(!c){ view('none'); return; } view('in'); $('tShow').textContent=c;
-    db.ref('tables/'+c+'/members').on('value',function(s){ var m=s.val()||{}; var names=Object.keys(m).map(function(k){return m[k].name;}); $('tWho').textContent=names.length+' at the table: '+names.join(', '); });
+    db.ref('tables/'+c+'/members').on('value',function(s){ var m=s.val()||{}; var names=Object.keys(m).map(function(k){return m[k].name;}); $('tWho').textContent=names.length+' in the group: '+names.join(', '); });
     var url=location.href.split('#')[0].split('?')[0]+'#T-'+c;
     $('tQRBtn').onclick=function(){ var w=$('tQRWrap'); w.hidden=!w.hidden; if(!w.hidden){ $('tQR').innerHTML=''; try{ new QRCode($('tQR'),{text:url,width:170,height:170}); }catch(e){} } };
     W.refresh(); }
-  function askJoin(code){ view('form'); $('tFormTitle').textContent=code?'Sit at table '+code:'Join a table'; $('tCode').value=code||''; $('tCode').style.display=code?'none':''; $('tName').value=W.name(); $('tErr').textContent='';
+  function askJoin(code){ view('form'); $('tFormTitle').textContent=code?'Join group '+code:'Join a group'; $('tCode').value=code||''; $('tCode').style.display=code?'none':''; $('tName').value=W.name(); $('tErr').textContent='';
     $('tGo').textContent='Join'; $('tGo').onclick=function(){ var c=($('tCode').value||'').trim().toUpperCase(), n=$('tName').value.trim();
-      if(c.length<4){ $('tErr').textContent='Enter the table code.'; return; } if(!n){ $('tErr').textContent='Enter your name.'; return; }
-      db.ref('tables/'+c+'/host').once('value',function(s){ if(!s.exists()){ $('tErr').textContent='No table with that code.'; return; } sit(c,n); }); }; }
-  $('tStart').onclick=function(){ view('form'); $('tFormTitle').textContent='Start a table'; $('tCode').style.display='none'; $('tName').value=W.name(); $('tErr').textContent='';
+      if(c.length<4){ $('tErr').textContent='Enter the group code.'; return; } if(!n){ $('tErr').textContent='Enter your name.'; return; }
+      db.ref('tables/'+c+'/host').once('value',function(s){ if(!s.exists()){ $('tErr').textContent='No group with that code.'; return; } sit(c,n); }); }; }
+  $('tStart').onclick=function(){ view('form'); $('tFormTitle').textContent='Start a group'; $('tCode').style.display='none'; $('tName').value=W.name(); $('tErr').textContent='';
     $('tGo').textContent='Start'; $('tGo').onclick=function(){ var n=$('tName').value.trim(); if(!n){ $('tErr').textContent='Enter your name.'; return; }
       var c=rid(4); db.ref('tables/'+c).set({host:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){ sit(c,n); $('tQRBtn').click(); }); }; };
   $('tJoinShow').onclick=function(){ askJoin(''); };
