@@ -431,7 +431,7 @@
     $('annBody').innerHTML='<h2>'+(first?'The roles are set':'Night approaches')+'</h2><div class="narr">'+(first?'Everyone knows who they are.':'The table settles.')+'</div>';
     if(isHost){
       $('annBtn').hidden=false; $('annBtn').textContent='Night falls'; $('annBtn').onclick=function(){ $('annBtn').hidden=true; $('annBtn2').hidden=true; startNight(); };
-      $('annBtn2').hidden=false; $('annBtn2').textContent='🛡 Shield round first ('+shieldCeiling()+')'; $('annBtn2').onclick=function(){ $('annBtn').hidden=true; $('annBtn2').hidden=true; startShieldGrab(); };
+      $('annBtn2').hidden=aliveArr().length<5; $('annBtn2').textContent='🛡 Shield round first ('+shieldCeiling()+')'; $('annBtn2').onclick=function(){ $('annBtn').hidden=true; $('annBtn2').hidden=true; startShieldGrab(); };
       if(amCaptain()) setScript($('annScript'),'Read aloud',first?'Everyone, check your phone — you now know if you are a Traitor or Faithful. Keep it secret.':'Settle down. Night is coming.');
       $('annStatus').textContent='You run it — choose how the night begins.';
     } else { $('annBtn').hidden=true; $('annBtn2').hidden=true; $('annStatus').textContent='Waiting for the host…'; }
@@ -455,7 +455,10 @@
       if(isHost){ $('shieldGo').hidden=false; $('shieldGo').onclick=function(){ $('shieldGo').hidden=true; finishShieldGrab(); }; } }
   }
   function updateShieldCount(){ var n=(meta.data&&meta.data.n)||1; var got=Object.keys(SHIELDS).length; var left=Math.max(0,n-got);
-    $('shieldCount').textContent=left+' of '+n+' left'; if(left===0) $('shieldCount').textContent='all '+n+' claimed'; }
+    $('shieldCount').textContent=left+' of '+n+' left'; if(left===0) $('shieldCount').textContent='all '+n+' claimed';
+    if(meta.phase!=='shieldgrab') return;
+    if(iGrabbed && SHIELDS[myUid]){ var order=Object.keys(SHIELDS).sort(function(a,b){return SHIELDS[a]-SHIELDS[b];}); var got=order.indexOf(myUid)<n; $('grabBtn').textContent=got?'🛡 You got one':'Too slow'; $('shieldStatus').textContent=got?'You are safe from murder tonight. Keep a straight face.':'All the shields were gone. No protection tonight.'; }
+    else if(!iGrabbed && left===0 && !$('grabBtn').hidden){ $('grabBtn').disabled=true; $('grabBtn').textContent='All shields taken'; } }
 
   // ---- night ----
   function nightView(){
