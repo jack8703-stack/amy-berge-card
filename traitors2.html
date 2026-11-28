@@ -354,6 +354,9 @@
   function shieldCeiling(){ var n=aliveArr().length; return n<=5?1:(n<=10?2:3); }
 
   // ---- host: phases ----
+  // Auto-advance (Jack, 11/28): night, shields and breakfast move on by themselves; the host's buttons still work to go sooner.
+  var autoT=null;
+  function autoPress(phase,btnId,ms){ if(!isHost) return; if(autoT) clearTimeout(autoT); var s0=meta.seq; autoT=setTimeout(function(){ autoT=null; if(meta.phase===phase && meta.seq===s0){ var b=$(btnId); if(b && !b.hidden) b.click(); } },ms); }
   function startShieldGrab(){ if(!isHost) return; var n=shieldCeiling(); gref.child('shields').remove(); gref.child('shielded').remove(); setMeta('shieldgrab',{n:n}); }
   function finishShieldGrab(){ if(!isHost) return;
     gref.child('shields').once('value',function(s){
@@ -433,13 +436,13 @@
       $('annBtn').hidden=false; $('annBtn').textContent='Night falls'; $('annBtn').onclick=function(){ $('annBtn').hidden=true; $('annBtn2').hidden=true; startNight(); };
       $('annBtn2').hidden=aliveArr().length<5; $('annBtn2').textContent='🛡 Shield round first ('+shieldCeiling()+')'; $('annBtn2').onclick=function(){ $('annBtn').hidden=true; $('annBtn2').hidden=true; startShieldGrab(); };
       if(amCaptain()) setScript($('annScript'),'Read aloud',first?'Everyone, check your phone — you now know if you are a Traitor or Faithful. Keep it secret.':'Settle down. Night is coming.');
-      $('annStatus').textContent='You run it — choose how the night begins.';
-    } else { $('annBtn').hidden=true; $('annBtn2').hidden=true; $('annStatus').textContent='Waiting for the host…'; }
+      $('annStatus').textContent='Night falls on its own in a few seconds.'; autoPress('ready', aliveArr().length>=5?'annBtn2':'annBtn', 6000);
+    } else { $('annBtn').hidden=true; $('annBtn2').hidden=true; $('annStatus').textContent='Night falls in a few seconds…'; }
   }
 
   // ---- shield grab ----
   function shieldView(data){
-    var n=(data&&data.n)||1; iGrabbed=false;
+    var n=(data&&data.n)||1; iGrabbed=false; autoPress('shieldgrab','shieldGo',12000);
     show('s-shield'); $('shieldTitle').textContent=n+(n===1?' shield up for grabs':' shields up for grabs');
     updateShieldCount();
     if(amCaptain()){
@@ -457,6 +460,7 @@
   function updateShieldCount(){ var n=(meta.data&&meta.data.n)||1; var got=Object.keys(SHIELDS).length; var left=Math.max(0,n-got);
     $('shieldCount').textContent=left+' of '+n+' left'; if(left===0) $('shieldCount').textContent='all '+n+' claimed';
     if(meta.phase!=='shieldgrab') return;
+    if(left===0) autoPress('shieldgrab','shieldGo',2500);
     if(iGrabbed && SHIELDS[myUid]){ var order=Object.keys(SHIELDS).sort(function(a,b){return SHIELDS[a]-SHIELDS[b];}); var got=order.indexOf(myUid)<n; $('grabBtn').textContent=got?'🛡 You got one':'Too slow'; $('shieldStatus').textContent=got?'You are safe from murder tonight. Keep a straight face.':'All the shields were gone. No protection tonight.'; }
     else if(!iGrabbed && left===0 && !$('grabBtn').hidden){ $('grabBtn').disabled=true; $('grabBtn').textContent='All shields taken'; } }
 
@@ -524,7 +528,7 @@
       if(blocked){ $('annBody').innerHTML='<h2>Everyone made it to breakfast</h2><div class="narr">A shield held in the dark. The Traitors struck, and someone was protected.</div>'; setDrink(dark?'Traitors, take a drink, you missed.':null); if(amCaptain()) setScript($('annScript'),'Read aloud','Everyone made it to breakfast. A shield held. The Traitors wasted their night.'); }
       else { $('annBody').innerHTML='<h2>'+esc(name)+' never came down to breakfast</h2><div class="narr">'+esc(name)+' was murdered in the night.</div>'; setDrink(dark?(esc(name)+', you’re out, finish your drink.'):null); if(amCaptain()) setScript($('annScript'),'Read aloud',name+' never came down to breakfast. We lost '+name+' in the night.'); }
       try{ if(navigator.vibrate) navigator.vibrate(400); }catch(e){}
-      hostAdvance(over,'To the Round Table',startDay); }
+      hostAdvance(over,'To the Round Table',startDay); if(!over) autoPress('morning','annBtn',8000); }
     bfTimer=setTimeout(step,2500);
   }
   function renderRoundtable(opener,d){ d=d||{}; var last=d.deadName?'<div class="narr" style="margin-bottom:10px">Last night, <b>'+esc(d.deadName)+'</b> was murdered.</div>':(d.blocked?'<div class="narr" style="margin-bottom:10px">Last night, a shield saved someone. No one died.</div>':''); show('s-announce'); $('annBody').innerHTML='<h2>Round Table</h2>'+last+'<div class="narr"><b>'+esc(opener)+'</b> opens. Argue it out — then everyone votes to banish one.</div>'; setDrink(null); if(amCaptain()) setScript($('annScript'),'Read aloud',opener+', you open. Everyone — make your case. Then we vote.'); else $('annScript').innerHTML=''; hostAdvance(null,'Everyone vote',startVote); }
