@@ -69,10 +69,13 @@
   .ember.wrong{animation:emberwrong .32s}
   @keyframes emberwrong{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}
   .counter{font-family:var(--serif);font-size:2.2rem;color:var(--gold);text-align:center;margin-top:6px}
+  .leaveBtn{position:fixed;top:10px;left:10px;z-index:50;padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.45);color:#d8cfb8;font:inherit;font-size:13px;cursor:pointer;display:none}
+  .leaveBtn.on{display:block}
 </style>
 
 <div class="app">
   <div class="potBadge" id="potBadge"></div>
+  <button class="leaveBtn" id="leaveBtn" type="button">Leave game</button>
 
   <section class="scr on ctr" id="s-land">
     <h1>The Traitors</h1>
@@ -202,7 +205,7 @@
   firebase.initializeApp(firebaseConfig);
   var db=firebase.database(), auth=firebase.auth();
   var $=function(i){return document.getElementById(i)};
-  function show(id){ ['s-land','s-rules','s-hostname','s-join','s-lobby','s-reveal','s-shield','s-candle','s-wait','s-pick','s-announce'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); window.scrollTo(0,0); }
+  function show(id){ ['s-land','s-rules','s-hostname','s-join','s-lobby','s-reveal','s-shield','s-candle','s-wait','s-pick','s-announce'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); var lb=$('leaveBtn'); if(lb) lb.classList.toggle('on',['s-land','s-rules','s-hostname','s-join'].indexOf(id)<0); window.scrollTo(0,0); }
   function rid(n){ var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZ'; for(var i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
   function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -256,6 +259,7 @@
       P=Object.keys(pl).filter(function(u){return !pl[u].captain;}).map(function(u){ return {uid:u,name:pl[u].name,role:(roles[u]&&roles[u].role)||'g',alive:pl[u].alive!==false}; });
       if(cb) cb(); }); }); }
 
+  $('leaveBtn').onclick=function(){ if(!confirm(isHost?'Leave this game? You are the host, so the game stops for everyone.':'Leave this game?')) return; try{ if(gref&&myUid&&meta&&meta.phase==='lobby'){ gref.child('players/'+myUid).remove(); } }catch(e){} clearGame(); location.replace(location.pathname); };
   $('hostBtn').onclick=function(){ if(authReady){ isHost=true; show('s-hostname'); setTimeout(function(){$('hostNameIn').focus();},50); } };
   $('joinBtn').onclick=function(){ if(authReady){ isHost=false; show('s-join'); setTimeout(function(){$('joinCode').focus();},50); } };
   $('howBtn').onclick=function(){ show('s-rules'); };
