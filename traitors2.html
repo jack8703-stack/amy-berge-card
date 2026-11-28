@@ -322,7 +322,7 @@
   function renderLobbyView(){
     var ul=$('lobbyList'); ul.innerHTML='';
     var ids=Object.keys(PLAYERS); var pc=ids.filter(playing).length;
-    ids.forEach(function(u){ var li=document.createElement('li'); var nm=document.createElement('span'); nm.textContent=PLAYERS[u].name; li.appendChild(nm);
+    ids.forEach(function(u){ var li=document.createElement('li'); var nm=document.createElement('span'); nm.textContent=PLAYERS[u].name+(PLAYERS[u].ready?' ✓':''); li.appendChild(nm);
       var right=document.createElement('span'); right.className='prt';
       var tag=''; if(PLAYERS[u].captain) tag='captain'; else if(u===meta.host) tag='host';
       if(tag){ var t=document.createElement('span');t.className='you';t.textContent=tag;right.appendChild(t);}
@@ -332,7 +332,7 @@
     if(isHost){ $('lobbyKick').textContent='Game code'; $('lobbyCode').textContent=code;
       $('lobbyNarr').textContent=pc+' playing — need 4 to start.'+(meta.captain?' (You run it.)':''); $('startBtn').hidden=pc<4; }
     else { $('lobbyKick').textContent='In the lobby'; $('lobbyCode').textContent=pc+' playing'; $('lobbyNarr').textContent='Waiting for the host to deal…'; $('startBtn').hidden=true; }
-    if(!$('s-reveal').classList.contains('on')) show('s-lobby');
+    if(!$('s-reveal').classList.contains('on') && !window.wcReading) show('s-lobby');
   }
 
   // ---- host: deal ----
@@ -565,3 +565,4 @@
     } else { $('annBtn').hidden=true; $('annStatus').textContent='Waiting for the host…'; }
   }
 </script>
+<script src="table.js"></script>

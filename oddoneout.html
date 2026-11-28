@@ -228,10 +228,10 @@
 
   function renderLobbyView(){
     var ul=$('lobbyList'); ul.innerHTML=''; var ids=Object.keys(PLAYERS);
-    ids.forEach(function(u){ var li=document.createElement('li'); li.innerHTML='<span></span>'; li.querySelector('span').textContent=PLAYERS[u].name; if(u===meta.host){ var t=document.createElement('span');t.className='you';t.textContent='host';li.appendChild(t);} ul.appendChild(li); });
+    ids.forEach(function(u){ var li=document.createElement('li'); li.innerHTML='<span></span>'; li.querySelector('span').textContent=PLAYERS[u].name+(PLAYERS[u].ready?' ✓':''); if(u===meta.host){ var t=document.createElement('span');t.className='you';t.textContent='host';li.appendChild(t);} ul.appendChild(li); });
     if(isHost){ $('lobbyKick').textContent='Game code'; $('lobbyCode').textContent=code; $('lobbyNarr').textContent=ids.length+' here — need 3 to start.'; $('startBtn').hidden=ids.length<3; }
     else { $('lobbyKick').textContent='In the lobby'; $('lobbyCode').textContent=ids.length+' players'; $('lobbyNarr').textContent='Waiting for the host…'; $('startBtn').hidden=true; }
-    if(!$('s-reveal').classList.contains('on')) show('s-lobby');
+    if(!$('s-reveal').classList.contains('on') && !window.wcReading) show('s-lobby');
   }
   $('startBtn').onclick=function(){ if(isHost) dealWord(); };
   function dealWord(){
@@ -311,3 +311,4 @@
     else { $('annBtn').hidden=true; $('annStatus').textContent='Waiting for the host…'; }
   }
 </script>
+<script src="table.js"></script>

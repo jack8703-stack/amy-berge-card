@@ -37,6 +37,16 @@
   .game.soon{opacity:.6} .play{margin-top:14px;font-family:var(--serif);font-weight:600;font-size:1.2rem}
   .foot{text-align:center;color:var(--muted);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;margin-top:30px}
   .foot b{color:var(--accent);font-weight:600;letter-spacing:.14em}
+  .table{margin:14px auto 6px;max-width:440px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.04);text-align:center}
+  .table h3{margin:0 0 6px;font-size:1.05rem;letter-spacing:.02em}
+  .table p{margin:4px 0;color:#b9c2cc;font-size:.9rem}
+  .table .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .table button{border:none;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:#e9dfc6;color:#151006}
+  .table button.ghost{background:transparent;color:#e9dfc6;border:1px solid rgba(233,223,198,.4)}
+  .table input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font:inherit;text-align:center}
+  .table .tcode{font-size:1.8rem;letter-spacing:.3em;font-weight:800;margin:4px 0}
+  .table .who{font-size:.9rem;color:#dfe6ee;margin-top:6px}
+  .table .err{color:#ff8a8a;font-size:.85rem;margin-top:6px}
 </style>
 
 <div class="wrap">
@@ -44,6 +54,29 @@
     <h1>Wild Card</h1>
     <div class="tag">Tap in. Pick a game.</div>
   </header>
+
+  <div class="table" id="tbl">
+    <div id="tNone">
+      <h3>Playing together?</h3>
+      <p>One person starts a table. Everyone else scans it <b>once</b>, and every game after that shows up on their phone.</p>
+      <div class="row"><button id="tStart">Start a table</button><button class="ghost" id="tJoinShow">Join a table</button></div>
+    </div>
+    <div id="tForm" hidden>
+      <h3 id="tFormTitle">Join a table</h3>
+      <input id="tCode" placeholder="Table code" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em">
+      <input id="tName" placeholder="Your name" maxlength="14" autocomplete="off">
+      <div class="row"><button id="tGo">Join</button><button class="ghost" id="tCancel">Cancel</button></div>
+      <div class="err" id="tErr"></div>
+    </div>
+    <div id="tIn" hidden>
+      <p>You're at table</p>
+      <div class="tcode" id="tShow"></div>
+      <div class="who" id="tWho"></div>
+      <div id="tQRWrap" hidden style="margin-top:10px"><div id="tQR" style="display:inline-block;background:#fff;padding:10px;border-radius:10px"></div><p>Scan once to sit at this table</p></div>
+      <div class="row"><button id="tQRBtn">Invite (QR)</button><button class="ghost" id="tLeave">Leave table</button></div>
+      <p style="margin-top:10px">Pick a game below. Everyone at the table gets a banner to join it.</p>
+    </div>
+  </div>
 
   <div class="seg"><button id="mFam" class="sel">Family</button><button id="mAdult">Adults Only</button></div>
   <div class="modenote" id="modenote">Clean &amp; kid-friendly.</div>
@@ -80,6 +113,49 @@
       <div class="meta"><span class="badge soon">Coming soon</span><span class="players">5–20 players</span></div>
     </div>
   </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  firebase.initializeApp({ apiKey:"AIzaSyC26XHgWuGQZXAFASVPDFVhDQtooOJ71vc", authDomain:"gaslight-traitors.firebaseapp.com", databaseURL:"https://gaslight-traitors-default-rtdb.firebaseio.com", projectId:"gaslight-traitors", storageBucket:"gaslight-traitors.firebasestorage.app", messagingSenderId:"4042066171", appId:"1:4042066171:web:95a55f2ab658f4fd33085e" });
+</script>
+<script src="table.js"></script>
+<script>
+(function(){
+  var db=firebase.database(), auth=firebase.auth(), uid=null;
+  function $(i){ return document.getElementById(i); }
+  function rid(n){ var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZ'; for(var i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+  var W=window.WCTable;
+  var hashT=((location.hash||'').match(/T-([A-Z]{4,5})/i)||[])[1]; if(hashT) hashT=hashT.toUpperCase();
+  var mode='none';
+  function view(v){ mode=v; $('tNone').hidden=v!=='none'; $('tForm').hidden=v!=='form'; $('tIn').hidden=v!=='in'; }
+  function sit(code,name){ W.setTable(code); W.setName(name);
+    db.ref('tables/'+code+'/members/'+uid).set({name:name,ts:firebase.database.ServerValue.TIMESTAMP});
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    showIn(); }
+  function showIn(){ var c=W.table(); if(!c){ view('none'); return; } view('in'); $('tShow').textContent=c;
+    db.ref('tables/'+c+'/members').on('value',function(s){ var m=s.val()||{}; var names=Object.keys(m).map(function(k){return m[k].name;}); $('tWho').textContent=names.length+' at the table: '+names.join(', '); });
+    var url=location.href.split('#')[0].split('?')[0]+'#T-'+c;
+    $('tQRBtn').onclick=function(){ var w=$('tQRWrap'); w.hidden=!w.hidden; if(!w.hidden){ $('tQR').innerHTML=''; try{ new QRCode($('tQR'),{text:url,width:170,height:170}); }catch(e){} } };
+    W.refresh(); }
+  function askJoin(code){ view('form'); $('tFormTitle').textContent=code?'Sit at table '+code:'Join a table'; $('tCode').value=code||''; $('tCode').style.display=code?'none':''; $('tName').value=W.name(); $('tErr').textContent='';
+    $('tGo').textContent='Join'; $('tGo').onclick=function(){ var c=($('tCode').value||'').trim().toUpperCase(), n=$('tName').value.trim();
+      if(c.length<4){ $('tErr').textContent='Enter the table code.'; return; } if(!n){ $('tErr').textContent='Enter your name.'; return; }
+      db.ref('tables/'+c+'/host').once('value',function(s){ if(!s.exists()){ $('tErr').textContent='No table with that code.'; return; } sit(c,n); }); }; }
+  $('tStart').onclick=function(){ view('form'); $('tFormTitle').textContent='Start a table'; $('tCode').style.display='none'; $('tName').value=W.name(); $('tErr').textContent='';
+    $('tGo').textContent='Start'; $('tGo').onclick=function(){ var n=$('tName').value.trim(); if(!n){ $('tErr').textContent='Enter your name.'; return; }
+      var c=rid(4); db.ref('tables/'+c).set({host:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){ sit(c,n); $('tQRBtn').click(); }); }; };
+  $('tJoinShow').onclick=function(){ askJoin(''); };
+  $('tCancel').onclick=function(){ view(W.table()?'in':'none'); if(W.table()) showIn(); };
+  $('tLeave').onclick=function(){ var c=W.table(); if(c&&uid) db.ref('tables/'+c+'/members/'+uid).remove(); W.setTable(''); view('none'); var b=$('wcBar'); if(b) b.style.display='none'; };
+  auth.signInAnonymously().catch(function(){});
+  auth.onAuthStateChanged(function(u){ if(!u) return; uid=u.uid;
+    if(hashT && hashT!==W.table()){ if(W.name()) { db.ref('tables/'+hashT+'/host').once('value',function(s){ if(s.exists()) sit(hashT,W.name()); else askJoin(hashT); }); } else askJoin(hashT); return; }
+    showIn(); });
+})();
+</script>
 
   <div class="foot">Tap in &middot; Pick a game &middot; <b>KaMBy</b></div>
 </div>
