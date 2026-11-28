@@ -488,7 +488,7 @@
 
   function voteView(){
     if(amCaptain()){ show('s-wait'); $('waitTitle').textContent='The vote'; $('waitNarr').textContent='Everyone is voting to banish.'; setScript($('waitScript'),'Read aloud','Time to vote. On your phone, tap the name you want banished. This advances when everyone has voted.'); $('waitStatus').textContent=''; return; }
-    if(meAlive()){ renderPick('The vote','Tap the name you want to banish.',aliveArr(),'vote'); }
+    if(meAlive()){ renderPick('The vote','Tap the name you want to banish.',aliveArr().filter(function(p){ return p.uid!==myUid; }),'vote'); }
     else { show('s-wait'); $('waitTitle').textContent='The Round Table'; $('waitNarr').textContent="You're out — watch it unfold."; $('waitScript').innerHTML=''; $('waitStatus').textContent=''; }
   }
   function renderPick(title,narr,options,type){
