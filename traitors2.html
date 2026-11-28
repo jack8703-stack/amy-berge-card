@@ -237,7 +237,8 @@
     var g=db.ref('games/'+c);
     g.child('meta').once('value',function(s){
       var m=s.val();
-      if(!m || m.phase==='over'){ clearGame(); $('landStatus').textContent=''; fallbackJoin(hc); return; }
+      // A saved game older than 6 hours is a dead game from a past party: forget it and show the start page.
+      if(!m || m.phase==='over' || (m.ts && Date.now()-m.ts > 6*3600*1000)){ clearGame(); $('landStatus').textContent=''; fallbackJoin(hc); return; }
       g.child('players/'+myUid).once('value',function(ps){
         var exists=ps.exists();
         // If my seat is gone but the game is still in the lobby, re-seat me (phone sleep / reload shouldn't eject me).
