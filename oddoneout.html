@@ -165,7 +165,7 @@
   var myWord=null, amOdd=false, PLAYERS={}, meta={}, lastSeq=-1, seq=0, P=[];
 
   auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(function(){ return auth.signInAnonymously(); }).catch(function(e){ $('landStatus').textContent='Connection blocked — check your network.'; });
-  auth.onAuthStateChanged(function(u){ if(u){ myUid=u.uid; authReady=true; $('hostBtn').disabled=false; $('joinBtn').disabled=false; $('landStatus').textContent='';
+  auth.onAuthStateChanged(function(u){ if(u){ myUid=u.uid; authReady=true; $('hostBtn').disabled=false; $('joinBtn').disabled=false; $('landStatus').textContent=''; try{ var mg=sessionStorage.getItem('ooo_msg'); if(mg){ $('landStatus').textContent=mg; sessionStorage.removeItem('ooo_msg'); } }catch(e){}
     var hc=(location.hash||'').replace('#','').toUpperCase().replace(/[^A-Z]/g,'');
     var sv=null; try{ sv=sessionStorage.getItem('ooo_game'); }catch(e){} if(sv && (!hc || hc===sv)){ tryResume(sv); return; }
     if(hc.length>=4 && hc.length<=5){ isHost=false; $('joinCode').value=hc; show('s-join'); setTimeout(function(){$('joinName').focus();},50); }
@@ -258,7 +258,7 @@
     else if(ph==='discuss') renderDiscuss();
     else if(ph==='vote') voteView();
     else if(ph==='result') renderResult(data);
-    else if(ph==='ended'){ if(!isHost){ clearSaved(); alert('The host ended the game.'); location.replace(location.pathname+location.search); } }
+    else if(ph==='ended'){ if(!isHost){ clearSaved(); try{ sessionStorage.setItem('ooo_msg','The host ended the game.'); }catch(e){} location.replace(location.pathname+location.search); } }
   }
   function renderReveal(){
     show('s-reveal');
