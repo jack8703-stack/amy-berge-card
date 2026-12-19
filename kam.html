@@ -24,12 +24,12 @@
   .save::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:sheen 3.2s ease-in-out 2.8s infinite}
   @keyframes sheen{0%{left:-60%}45%,100%{left:120%}}
   .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 18px 0}
-  .acts a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;font-family:var(--m);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase}
+  .acts a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;font-family:var(--m);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
   .acts svg{width:22px;height:22px}
   .about{margin:0;font-size:1.02rem;line-height:1.5}
   .glance{display:flex;gap:8px;margin-top:14px}
   .glance div{flex:1 1 auto;min-width:0}
-  .glance span{display:block;font-family:var(--m);font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .glance span{display:block;font-family:var(--m);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .glance b{display:block;margin-top:5px;font-weight:600;font-size:.92rem;letter-spacing:.03em;white-space:nowrap}
   .row{position:relative;padding:12px 0}
   .row .n{font-style:normal}
@@ -38,8 +38,8 @@
   .tbl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.98rem}
   .tbl div:last-child{border-bottom:0}
   .tbl a{color:var(--acc)}
-  .row em.dt{position:absolute;right:0;top:16px;font-family:var(--m);font-style:normal;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
-  .tbl span:first-child{font-family:var(--m);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .row em.dt{position:absolute;right:0;top:16px;font-family:var(--m);font-style:normal;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .tbl span:first-child{font-family:var(--m);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .end{position:relative;margin-top:30px;padding:8px 18px 0}
   .end .hook{margin:0}
   .hook{margin:26px 18px 0;font-size:.86rem;color:var(--muted);text-align:center}
@@ -63,7 +63,7 @@
   .npl h1{margin:0;font-weight:600;font-size:1.62rem;letter-spacing:.2em;line-height:1.05;white-space:nowrap}
   .npl h1 span{display:inline-block;opacity:0;animation:stamp .34s cubic-bezier(.2,1.4,.4,1) forwards}
   @keyframes stamp{0%{opacity:0;transform:scale(1.9);filter:brightness(3)}60%{opacity:1;filter:brightness(2.2)}100%{opacity:1;transform:none;filter:none}}
-  .npl p{margin:8px 0 0;font-family:var(--m);font-size:.6rem;letter-spacing:.24em;color:#a3a3ab;opacity:0;animation:fadein .6s ease 3.6s forwards}
+  .npl p{margin:8px 0 0;font-family:var(--m);font-size:.75rem;letter-spacing:.1em;color:#c4c4cb;opacity:0;animation:fadein .6s ease 3.6s forwards}
   .npl p b{color:#ff5a4d;font-weight:500}
   @keyframes fadein{to{opacity:1}}
   .npl u{position:absolute;right:26px;bottom:14px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#cfd0d6,#55565e 55%,#17171a)}
@@ -87,7 +87,7 @@
   .v-a .ph{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:22px}
   .v-a .ph::before{content:"";width:3px;height:18px;background:#ff2b1c;box-shadow:0 0 10px #ff2b1c}
   .v-a .ph h2{margin:0;font-weight:600;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase}
-  .v-a .ph em{margin-left:auto;font-family:var(--m);font-style:normal;font-size:.6rem;letter-spacing:.2em;color:#6d6e77}
+  .v-a .ph em{margin-left:auto;font-family:var(--m);font-style:normal;font-size:.75rem;letter-spacing:.1em;color:#a9aab3}
   .v-a .mg{margin:-10px 0 -10px auto;width:52px;height:52px}
   .v-a .about{color:#d9d7d1;text-shadow:0 -1px 0 rgba(0,0,0,.6)}
   .v-a .glance div{padding:9px 9px 8px;background:#0b0b0e;box-shadow:inset 0 2px 6px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.07)}
@@ -106,7 +106,7 @@
   .hb{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hb .ug{position:absolute;left:-4%;top:6%;width:108%;height:88%;background:radial-gradient(ellipse 34% 50% at 48% 46%,rgba(255,122,18,.95),rgba(255,122,18,.45) 50%,transparent 76%);filter:blur(26px);transform:rotate(-34deg)}
   .hb svg{position:relative;width:100%;height:auto}
-  .hb .hint{position:absolute;right:18px;top:16px;font-family:var(--m);font-size:.6rem;letter-spacing:.24em;color:var(--muted);opacity:0;transition:opacity .6s}
+  .hb .hint{position:absolute;right:18px;top:16px;font-family:var(--m);font-size:.75rem;letter-spacing:.1em;color:var(--muted);opacity:0;transition:opacity .6s}
   .hb .hint.on{opacity:1;animation:blink 2.4s ease-in-out infinite}
   @keyframes blink{50%{opacity:.35}}
   .idb{margin:2px 18px 0;position:relative;padding-top:14px}
@@ -116,7 +116,7 @@
   .idb h1{margin:0;font-weight:600;font-size:3.5rem;line-height:.95;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
   .idb h1 span{display:inline-block;transform:translateY(105%);animation:upx .6s cubic-bezier(.2,.9,.2,1) forwards}
   @keyframes upx{to{transform:none}}
-  .idb p{display:flex;justify-content:space-between;margin:8px 0 0;font-family:var(--m);font-size:.62rem;letter-spacing:.22em;color:var(--muted);opacity:0;animation:fadein .6s ease 3.5s forwards}
+  .idb p{display:flex;justify-content:space-between;margin:8px 0 0;font-family:var(--m);font-size:.76rem;letter-spacing:.1em;color:var(--muted);opacity:0;animation:fadein .6s ease 3.5s forwards}
   .idb p b{color:#1f8bff;font-weight:500}
   .v-b .save{background:#1f8bff;color:#03101f;font-weight:700;font-size:1.2rem;letter-spacing:.2em;box-shadow:0 14px 30px -12px rgba(255,122,18,.9),0 0 0 1px rgba(255,255,255,.2) inset}
   .v-b .acts a{border:1px solid rgba(233,230,223,.5);position:relative;background:rgba(5,7,11,.6)}
@@ -130,7 +130,7 @@
   .v-b .sheet::before{left:-2px;top:-2px;border-right:0;border-bottom:0}.v-b .sheet::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
   .v-b .sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   .v-b .hasmini .sh{padding-right:86px}
-  .v-b .bal{flex:none;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--m);font-size:.64rem;color:#1f8bff}
+  .v-b .bal{flex:none;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--m);font-size:.76rem;color:#1f8bff}
   .v-b .sh h2{margin:0;font-weight:600;font-size:1.8rem;letter-spacing:.08em;text-transform:uppercase;line-height:1}
   .v-b .ld{flex:1;height:1px;background:rgba(233,230,223,.55);transform:scaleX(0);transform-origin:left;transition:transform .9s ease .3s}
   .v-b .sheet.in .ld{transform:scaleX(1)}
@@ -140,7 +140,7 @@
   .v-b .mini .ns *,.v-b .ghost .ns *{stroke-width:.9px}
   .v-b .row{padding:11px 0 11px 44px;border-top:1px dashed rgba(160,190,255,.26)}
   .v-b .row em.dt{top:17px;color:#1f8bff}
-  .v-b .row .n{position:absolute;left:0;top:19px;font-family:var(--m);font-size:.68rem;color:#1f8bff;letter-spacing:.06em}
+  .v-b .row .n{position:absolute;left:0;top:19px;font-family:var(--m);font-size:.8rem;color:#1f8bff;letter-spacing:.06em}
   .v-b .row b{font-size:1.5rem;letter-spacing:.06em;line-height:1.1}
   .v-b .row span{font-size:1.14rem}
   .v-b .row.rise{transform:translateX(40px)}.v-b .row.rise.in{transform:none}
@@ -155,7 +155,7 @@
   .v-b .tbl div{font-size:1.16rem;border-bottom:1px solid rgba(233,230,223,.3)}
   .v-b .tbk{border-left:1.5px solid rgba(233,230,223,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
   .v-b .tbk b{border:2px solid #1f8bff;padding:3px 9px 2px;font-weight:700;font-size:1.5rem;letter-spacing:.12em;color:#1f8bff;line-height:1.1}
-  .v-b .tbk span{font-family:var(--m);font-size:.5rem;letter-spacing:.2em;color:var(--muted);text-align:center;line-height:1.6}
+  .v-b .tbk span{font-family:var(--m);font-size:.68rem;letter-spacing:.1em;color:var(--muted);text-align:center;line-height:1.6}
   .v-b .end{padding-top:30px;min-height:150px}
   .v-b .ghost{position:absolute;right:-76px;top:-34px;width:280px;height:280px;opacity:.2;pointer-events:none}
   .v-b .ghost svg{width:100%;height:100%}
@@ -171,7 +171,7 @@
   .idc h1{margin:0;font-weight:600;font-size:1.72rem;letter-spacing:.2em;white-space:nowrap}
   .idc h1 span{display:inline-block;opacity:0;animation:lit .5s ease forwards}
   @keyframes lit{0%{opacity:0;text-shadow:0 0 18px var(--acc)}50%{opacity:1;text-shadow:0 0 22px var(--acc)}100%{opacity:1;text-shadow:none}}
-  .idc p{margin:9px 0 0;font-family:var(--m);font-size:.6rem;letter-spacing:.24em;color:var(--muted);opacity:0;animation:fadein .6s ease 3.9s forwards}
+  .idc p{margin:9px 0 0;font-family:var(--m);font-size:.75rem;letter-spacing:.1em;color:var(--muted);opacity:0;animation:fadein .6s ease 3.9s forwards}
   .idc p b{color:var(--acc);font-weight:500}
   .v-c .save,.v-cw .save{background:var(--acc);color:#02130a;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
   .v-cw .save{color:#fff}
@@ -185,7 +185,7 @@
   #cfield{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,430px);height:100vh;z-index:0;pointer-events:none}
   .net .p>*:not(#cfield){position:relative;z-index:1}
   .hexrow{width:300px;height:156px;margin:16px auto 0;filter:drop-shadow(0 0 9px var(--glow))}
-  .hexrow a{position:absolute;width:116px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:var(--m);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--edge)}
+  .hexrow a{position:absolute;width:116px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:var(--m);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--edge)}
   .hexrow a::before{content:"";position:absolute;inset:1.5px;clip-path:inherit;background:var(--panel);z-index:-1}
   .hexrow a:nth-child(1){left:0;top:0}.hexrow a:nth-child(2){left:92px;top:54px}.hexrow a:nth-child(3){left:184px;top:0}
   .hexrow svg{width:24px;height:24px;color:var(--acc)}
@@ -194,7 +194,7 @@
   .net .sh svg path{fill:var(--acc);animation:trip 2.6s ease-in-out infinite}
   .net .sh svg path:nth-child(2){animation-delay:.25s}.net .sh svg path:nth-child(3){animation-delay:.5s}
   @keyframes trip{0%,100%{fill:var(--acc)}50%{fill:var(--tri2)}}
-  .net .sh h2{margin:0;font-family:var(--m);font-weight:500;font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--acc)}
+  .net .sh h2{margin:0;font-family:var(--m);font-weight:500;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
   .net .ld{flex:1;height:1px;background:var(--edge);position:relative}
   .net .ld::after{content:"";position:absolute;top:-2.5px;left:0;width:6px;height:6px;border-radius:50%;background:var(--dot);box-shadow:0 0 10px 3px var(--glow);animation:runx 3.4s linear infinite}
   @keyframes runx{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 6px);opacity:0}}
@@ -314,11 +314,12 @@ function heroB(){
     g+='<ellipse cx="'+(x+t)+'" cy="0" rx="'+f1(K*r)+'" ry="'+r+'" fill="#111114" stroke="'+ln+'" stroke-width="'+LW+'"/>';
     return '<g mask="url(#btm)">'+g+'</g>'+face(x+t,C(276,{w:1.6,op:.45})+C(250,{w:1.6,op:.3})+C(228,{w:2,op:.6})); }
   function axle(x0,x1){ return cyl(x0,x1,13,{fill:'#2a2a31',face:'#2a2a31',sw:2.2}); }
-  function label(id,n,name,ax,ay,bx,by,anchor){ var a=L2C(ax,ay), b=L2C(bx,by), dir=(anchor==='end'?-1:1);
+  function label(id,n,name,ax,ay,bx,by,anchor){ var a=L2C(ax,ay), b=label.at[n]||L2C(bx,by), dir=(anchor==='end'?-1:1);
     return '<g id="'+id+'" opacity="0"><path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M'+f1(a[0])+' '+f1(a[1])+'L'+f1(b[0])+' '+f1(b[1])+'H'+f1(b[0]+dir*46)+'" fill="none" stroke="'+ln+'" stroke-width="2" stroke-opacity=".7"/><circle cx="'+f1(a[0])+'" cy="'+f1(a[1])+'" r="6" fill="'+ln+'"/>'
-      +'<text x="'+f1(b[0]+dir*58)+'" y="'+f1(b[1]+11)+'" text-anchor="'+(anchor||'start')+'" font-family="DM Mono" font-size="32" letter-spacing="4"><tspan fill="'+red+'" font-weight="500">'+n+'</tspan><tspan fill="'+ln+'" fill-opacity=".9" dx="12">'+name+'</tspan></text></g>'; }
+      +'<text x="'+f1(b[0]+dir*58)+'" y="'+f1(b[1]+11)+'" text-anchor="'+(anchor||'start')+'" font-family="DM Mono" font-size="44" letter-spacing="1"><tspan fill="'+red+'" font-weight="500">'+n+'</tspan><tspan fill="'+ln+'" fill-opacity=".9" dx="12">'+name+'</tspan></text></g>'; }
+  label.at={'02':[352,842],'03':[868,612]};
   var s='<div class="hb" id="hero"><div class="ug" id="bug"></div><svg viewBox="0 70 1275 1500"><defs><style>.ns *{vector-effect:non-scaling-stroke}</style><mask id="btm" maskUnits="userSpaceOnUse" x="-200" y="-330" width="620" height="660"><rect x="-200" y="-330" width="620" height="660" fill="#fff"/><ellipse cx="176" cy="0" rx="'+f1(K*228)+'" ry="228" fill="#000"/></mask></defs>';
-  s+='<text x="60" y="150" font-family="DM Mono" font-weight="500" font-size="30" letter-spacing="9" fill="'+ln+'" fill-opacity=".85">EXPLODED VIEW</text><text x="60" y="194" font-family="DM Mono" font-size="24" letter-spacing="6" fill="#8a8f9c">FRONT LEFT  ·  1 : 1</text>';
+  s+='<text x="60" y="150" font-family="DM Mono" font-weight="500" font-size="42" letter-spacing="4" fill="'+ln+'" fill-opacity=".85">EXPLODED VIEW</text>';
   s+='<g transform="translate('+OX+' '+OY+') rotate(55)"><path d="M-140 0H1420" stroke="'+ln+'" stroke-width="1.6" stroke-dasharray="3 12" stroke-opacity=".5"/><g id="bax"></g>';
   s+='<g id="bp0">'+spring(0)+'</g><g id="bp1">'+gear(0)+'</g><g id="bp2">'+brake(0)+'</g><g id="bp3b">'+face(176,C(228,{f:'#040405'}))+'</g><g id="bp4">'+rim(0)+'</g><g id="bp3">'+tireFront(0)+'</g></g>';
   s+=label('bl0','01','SHOCK',190,-96,190,-250,'start')+label('bl1','02','GEAR',432,172,432,330,'end')+label('bl2','03','BRAKE',612,-206,612,-380,'start')+label('bl4','04','WHEEL',850,228,850,430,'end')+label('bl3','05','TIRE',1180,300,1180,420,'end');

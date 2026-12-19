@@ -137,12 +137,12 @@
 <script>
 var D={ name:'Brad Carson', first:'Brad', last:'Carson', tag:'Owner / Operator', loc:'Jeffersontown, Kentucky',
   org:'J-Town Hardware & Rental', title:'Owner / Operator', street:'10513 Watterson Trail', city:'Jeffersontown', state:'KY', zip:'40299',
-  phone:'(502) 267-7406', tel:'+15022677406', telType:'WORK', email:'',
+  phone:'(502) 267-7406', tel:'+15022677406', telType:'WORK', email:'ace@jtownhardware.com', site:'https://jtownhardwareandrental.com',
   map:'https://maps.google.com/?q=J-Town+Hardware+%26+Rental+10513+Watterson+Trail+40299',
   hello:'Free popcorn, and real people who know where everything is. Walk in and we&rsquo;ll help you out.',
   hours:[['Mon to Fri','7:30 to 6'],['Saturday','8 to 5'],['Sunday','12 to 4']],
   guyIntro:'And if we don&rsquo;t, we know who to call.',
-  guys:[['Mower won&rsquo;t start?','We got a guy. He fixes lamps, too.'],['Dog went through the screen door?','Happens. We fix screens.'],['Ex still has a key?','We&rsquo;ll re-key the lock.'],['Need a trencher till Sunday?','Rent it. Log splitters, too.'],['Faucet won&rsquo;t quit dripping?','We got a guy who&rsquo;ll come to you.'],['Package has to go out today?','USPS and UPS, right in the store.']],
+  guys:[['Mower won&rsquo;t start?','We got a guy. Chainsaws, too.'],['Dog went through the screen door?','Happens. We fix screens.'],['Ex still has a key?','We&rsquo;ll re-key the lock.'],['Need a trencher till Sunday?','Rent it. Tillers, too.'],['Faucet won&rsquo;t quit dripping?','We got a guy who&rsquo;ll come to you.'],['Package has to go out today?','There&rsquo;s a post office in the store.']],
   guyEnd:'Got a weird one? Good.<br>Ask anybody in the store.<b>Try that at a<br>big box store.</b>',
   about:'Brad worked at this store as a teenager, came back years later, and bought it. Jeffersontown has been coming here since 1938.',
   photo:'', photoSpot:1,
@@ -150,8 +150,8 @@ var D={ name:'Brad Carson', first:'Brad', last:'Carson', tag:'Owner / Operator',
   town:[['Jeffersontown Chamber','Board director.'],['Local sponsor','Area churches and sports teams.']],
   secs:[], links:[],
   acts:[['call','Call the store','tel:+15022677406'],['map','Directions','https://maps.google.com/?q=J-Town+Hardware+%26+Rental+10513+Watterson+Trail+40299'],['share','Share','#share']],
-  table:[['Store','(502) 267-7406','tel:+15022677406'],['Email','[Brad&rsquo;s email]'],['Website','[store website]'],['Address','10513 Watterson Trail']],
-  pvNote:'Email and website are placeholders.',
+  table:[['Store','(502) 267-7406','tel:+15022677406'],['Email','ace@jtownhardware.com','mailto:ace@jtownhardware.com'],['Website','jtownhardwareandrental.com','https://jtownhardwareandrental.com'],['Address','10513 Watterson Trail']],
+  pvNote:'For Brad to look over.',
   hook:'Like the card? Jack makes them.', hookUrl:'https://jack8703-stack.github.io/amy-berge-card/jack.html' };
 var BOARD=["If we don't|have it, you|don't need it","Come say hi!|Free popcorn","Let our Hoes|work in your|garden","We have over|200 alibis|in stock","We got a guy|for that","Life is short,|buy a ladder|from us","Our strippers|work well on|furniture","Go Pack Go!","If you can't|fix it, just|paint over it!","Trapped|inside sign.|Send help!"];
 var QS=new URLSearchParams(location.search), LIVE=QS.get('freeze')===null&&QS.get('still')!=='1', RM=false;
@@ -302,7 +302,7 @@ function sharePage(){ var u=location.href.split('#')[0], d={title:D.name+(D.org?
   function copy(){ try{ navigator.clipboard.writeText(u).then(function(){ toast('Link copied. Paste it anywhere.'); },function(){ toast(u); }); }catch(e){ toast(u); } }
   if(navigator.share){ try{ navigator.share(d).catch(function(e){ if(!e||e.name!=='AbortError') copy(); }); }catch(e){ copy(); } } else copy(); }
 function saveContact(){
-  var v=['BEGIN:VCARD','VERSION:3.0','N:'+D.last+';'+D.first+';;;','FN:'+D.name].concat(D.org?['ORG:'+D.org]:[],D.title?['TITLE:'+D.title]:[],['TEL;TYPE='+(D.telType||'CELL')+':'+D.tel],D.email?['EMAIL:'+D.email]:[],['ADR;TYPE='+(D.org?'WORK':'HOME')+':;;'+(D.street||'')+';'+D.city+';'+D.state+';'+(D.zip||'')+';USA','END:VCARD']).join('\r\n');
+  var v=['BEGIN:VCARD','VERSION:3.0','N:'+D.last+';'+D.first+';;;','FN:'+D.name].concat(D.org?['ORG:'+D.org]:[],D.title?['TITLE:'+D.title]:[],['TEL;TYPE='+(D.telType||'CELL')+':'+D.tel],D.email?['EMAIL:'+D.email]:[],D.site?['URL:'+D.site]:[],['ADR;TYPE='+(D.org?'WORK':'HOME')+':;;'+(D.street||'')+';'+D.city+';'+D.state+';'+(D.zip||'')+';USA','END:VCARD']).join('\r\n');
   try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([v],{type:'text/vcard'})); a.download=(D.first+'-'+D.last).toLowerCase()+'.vcf'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
   if(window.PREVIEW) toast('Preview only. On the real page this saves the contact to the phone.');
 }
