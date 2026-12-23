@@ -4,38 +4,41 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jack Carson's card</title>
-<meta property="og:title" content="Jack Carson's card">
-<meta property="og:description" content="Tap the card to flip it, then open the page it goes to.">
+<title>Jack Carson's cards</title>
+<meta property="og:title" content="Jack Carson's cards">
+<meta property="og:description" content="Three cards. Tap one to flip it, then open the page it goes to.">
 <meta property="og:image" content="https://jack8703-stack.github.io/amy-berge-card/jack-carson-img/card-front.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--mud:#17120d;--mud2:#2a2119;--orange:#e8641c;--gold:#ffb612;--green:#203731;--cream:#f7f1e4}
+:root{--mud:#17120d;--orange:#e8641c;--gold:#ffb612;--green:#203731;--cream:#f7f1e4;--dim:#a8977f}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--mud);color:var(--cream);font-family:Archivo,system-ui,sans-serif}
 body{min-height:100vh;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(36px + env(safe-area-inset-bottom,0px));
   background:radial-gradient(120% 70% at 50% 0%,#3a2d20 0%,var(--mud) 60%)}
-main{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+main{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
 .kick{font-family:Graduate,serif;letter-spacing:.14em;font-size:15px;color:var(--gold);margin:0}
 h1{font-family:Graduate,serif;font-weight:400;font-size:30px;line-height:1.1;margin:0}
-.step{font-weight:700;font-size:15px;color:#d9cdb8;margin:0;display:flex;align-items:center;gap:10px}
-.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange);color:var(--mud);font-weight:900}
-.scene{width:min(76vw,320px);aspect-ratio:1275/2022;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tab{font:700 14px Archivo,sans-serif;color:var(--cream);background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);
+  border-radius:10px;padding:10px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tab small{display:block;font-family:Graduate,serif;font-size:12px;letter-spacing:.1em;color:var(--dim);margin-bottom:2px}
+.tab.on{background:var(--orange);border-color:var(--orange);color:var(--mud)}
+.tab.on small{color:var(--mud)}
+.scene{width:min(74vw,310px);aspect-ratio:1275/2022;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1);animation:nudge 1.6s 1s ease-in-out 1}
 .scene.flip .card{transform:rotateY(180deg);animation:none}
 .face{position:absolute;inset:0;border-radius:4.5%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);background:#000}
 .face img{width:100%;height:100%;object-fit:cover;display:block}
 .back{transform:rotateY(180deg)}
 @keyframes nudge{0%,100%{transform:rotateY(0)}35%{transform:rotateY(-18deg)}70%{transform:rotateY(8deg)}}
-.hint{font-size:14px;color:#a8977f;margin:-8px 0 0}
+.hint{font-size:14px;color:var(--dim);margin:-6px 0 0}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border-radius:12px;
-  background:var(--orange);color:var(--mud);text-decoration:none;font-family:Graduate,serif;font-size:20px;letter-spacing:.06em;
-  border:2px dashed rgba(23,18,13,.45);outline:3px solid var(--orange);outline-offset:-1px;box-shadow:0 10px 26px rgba(232,100,28,.35);
-  animation:pulse 2.4s ease-in-out infinite}
+  background:var(--orange);color:var(--mud);text-decoration:none;font-family:Graduate,serif;font-size:19px;letter-spacing:.05em;
+  border:2px dashed rgba(23,18,13,.45);box-shadow:0 10px 26px rgba(232,100,28,.35);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 10px 26px rgba(232,100,28,.3)}50%{box-shadow:0 10px 40px rgba(232,100,28,.65)}}
 .note{font-size:14px;line-height:1.5;color:#c9bba4;margin:-6px 0 0}
-hr{width:60px;border:0;border-top:4px solid var(--gold);box-shadow:0 4px 0 var(--green);margin:6px 0}
+hr{width:60px;border:0;border-top:4px solid var(--gold);box-shadow:0 4px 0 var(--green);margin:4px 0}
 footer{font-size:13px;color:#8d7d67}
 .km i{font-style:normal;color:var(--orange)}
 </style>
@@ -43,24 +46,38 @@ footer{font-size:13px;color:#8d7d67}
 <body>
 <main>
   <p class="kick">J-TOWN HARDWARE &amp; RENTAL</p>
-  <h1>Jack, here's your card</h1>
-  <p class="step"><b>1</b>Tap the card to flip it</p>
+  <h1>Jack, here are your cards</h1>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-i="0"><small>CARD 1</small>The sign</button>
+    <button class="tab" data-i="1"><small>CARD 2</small>The floor</button>
+    <button class="tab" data-i="2"><small>CARD 3</small>The patch</button>
+  </div>
   <div class="scene" id="scene" role="button" aria-label="Flip the card">
     <div class="card">
-      <div class="face"><img src="jack-carson-img/card-front.jpg" alt="Front of the card"></div>
-      <div class="face back"><img src="jack-carson-img/card-back.jpg" alt="Back of the card"></div>
+      <div class="face"><img id="f" src="jack-carson-img/card1-front.jpg" alt="Front of the card"></div>
+      <div class="face back"><img id="b" src="jack-carson-img/card1-back.jpg" alt="Back of the card"></div>
     </div>
   </div>
-  <p class="hint" id="hint">Front</p>
+  <p class="hint" id="hint">Front. Tap the card to flip it.</p>
   <hr>
-  <p class="step"><b>2</b>See what a tap opens</p>
-  <a class="btn" href="jack-carson.html">OPEN MY PAGE &rarr;</a>
-  <p class="note">This is the page people land on when they tap or scan your card. Scroll all the way down.</p>
+  <a class="btn" id="go" href="jack-carson-wood.html">OPEN THIS CARD'S PAGE &rarr;</a>
+  <p class="note" id="note">Cards 1 and 2 open the store page. Scroll all the way down.</p>
   <footer><span class="km"><i>K</i>a<i>M</i><i>B</i>y</span> &middot; Custom tap cards &middot; Louisville</footer>
 </main>
 <script>
-var s=document.getElementById('scene'),h=document.getElementById('hint');
-s.addEventListener('click',function(){s.classList.toggle('flip');h.textContent=s.classList.contains('flip')?'Back':'Front';});
+var C=[
+  {f:'card1-front.jpg',b:'card1-back.jpg',go:'jack-carson-wood.html',note:'Cards 1 and 2 open the store page. Scroll all the way down.'},
+  {f:'card2-front.jpg',b:'card2-back.jpg',go:'jack-carson-wood.html',note:'Cards 1 and 2 open the store page. Scroll all the way down.'},
+  {f:'card-front.jpg', b:'card-back.jpg', go:'jack-carson.html',     note:'Card 3 opens your own page. Scroll all the way down.'}];
+C.forEach(function(c){ [c.f,c.b].forEach(function(n){ new Image().src='jack-carson-img/'+n; }); });
+var s=document.getElementById('scene'),h=document.getElementById('hint'),tabs=document.querySelectorAll('.tab');
+function side(){ h.textContent=s.classList.contains('flip')?'Back. Tap to flip it again.':'Front. Tap the card to flip it.'; }
+function pick(i){ var c=C[i]; tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); }); s.classList.remove('flip');
+  document.getElementById('f').src='jack-carson-img/'+c.f; document.getElementById('b').src='jack-carson-img/'+c.b;
+  document.getElementById('go').href=c.go; document.getElementById('note').textContent=c.note; side(); }
+tabs.forEach(function(t){ t.addEventListener('click',function(){ pick(+t.dataset.i); }); });
+s.addEventListener('click',function(){ s.classList.toggle('flip'); side(); });
+var start=+(location.hash||'').replace('#card',''); if(start>=1&&start<=3) pick(start-1);
 </script>
 </body>
 </html>
